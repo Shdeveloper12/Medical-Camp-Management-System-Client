@@ -6,6 +6,7 @@ const Navber = () => {
     const links = <>
       <li><NavLink to='/'>Home</NavLink></li>
       <li><NavLink to='/availablecamp'>Available Camp</NavLink></li>
+      <li><NavLink to='/login'>Join US</NavLink></li>
     
     </>
   return (
