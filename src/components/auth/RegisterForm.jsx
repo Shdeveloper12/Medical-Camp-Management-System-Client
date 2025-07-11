@@ -6,6 +6,7 @@ import { Navigate, useNavigate } from "react-router";
 
 const RegisterForm = () => {
   const navigate = useNavigate();
+  
   const {
     register,
     handleSubmit,
@@ -35,7 +36,17 @@ const RegisterForm = () => {
         const imageUrl = imgData.data.url;
         console.log("Uploaded image URL:", imageUrl);
 
-        await createUser(data.email, data.password);
+
+          const result = await createUser(data.email, data.password);
+        const user = result.user;
+
+        // Optional: save name and image to user profile
+        await user.updateProfile({
+          displayName: data.name,
+          photoURL: imageUrl,
+        });
+
+       
 
         Swal.fire({
           icon: "success",
