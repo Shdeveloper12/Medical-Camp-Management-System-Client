@@ -1,7 +1,7 @@
 import Lottie from "lottie-react";
 import React from "react";
 import { Outlet } from "react-router";
-import animation1 from "../../assets/lottie/animation1.json";
+import animation1 from "../../assets/lottie/animation2.json";
 import Logo from "../Logo";
 
 const AuthLayout = () => {

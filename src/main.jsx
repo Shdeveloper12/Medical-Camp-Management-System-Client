@@ -43,6 +43,10 @@ const router = createBrowserRouter([
       {
         path: '/login',
         element: <LoginForm></LoginForm>
+      },
+      {
+        path: '/register',
+        element: <RegisterForm></RegisterForm>
       }
     ]
   }
@@ -51,7 +55,9 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ToastContainer position="top-center" />
     <div className="font-open-sans max-w-7xl mx-auto">
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </div>
   </StrictMode>
 );
