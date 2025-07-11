@@ -1,10 +1,15 @@
 import React from 'react';
+import Navber from '../components/common/Navber';
+import { Outlet } from 'react-router';
+import Footer from '../components/common/Footer';
 
 const MainRoutes = () => {
     return (
-        <div>
-            
-        </div>
+       <>
+        <Navber></Navber>
+        <Outlet></Outlet>
+        <Footer></Footer>
+       </>
     );
 };
 
