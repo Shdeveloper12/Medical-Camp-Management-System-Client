@@ -1,14 +1,27 @@
 import React from "react";
 import { NavLink } from "react-router";
 import Logo from "../Logo";
+import useAuth from "../../hooks/useAuth";
+
 
 const Navber = () => {
+  const {user, logOut} = useAuth();
+  const handleSignOut = () => {
+    logOut()
+      .then(() => {
+        console.log("User logged out successfully");
+      })
+      .catch((error) => {
+        console.error("Error logging out:", error);
+      });
+  };
     const links = <>
       <li><NavLink to='/'>Home</NavLink></li>
       <li><NavLink to='/availablecamp'>Available Camp</NavLink></li>
-      <li><NavLink to='/login'>Join US</NavLink></li>
+      
     
     </>
+  
   return (
     <div className="navbar bg-base-100 shadow-sm">
       <div className="navbar-start">
@@ -47,7 +60,35 @@ const Navber = () => {
         </ul>
       </div>
       <div className="navbar-end">
-        <a className="btn btn-primary">Join US</a>
+        {user ? (
+          <div className="dropdown navbar-end dropdown-end">
+            <div tabIndex={0} role="button" className="btn btn-ghost btn-circle avatar">
+              <div className="w-10 rounded-full">
+                <img
+                  alt="Tailwind CSS Navbar component"
+                  src={user.photoURL || "https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"}
+                />
+              </div>
+            </div>
+            <ul
+              tabIndex={0}
+              className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-35 w-52 p-2 shadow"
+            >
+              <p className="text-center text-green-500">{user.displayName}</p>
+              <li>
+                <a className="justify-between">
+                  Dashboard
+                </a>
+              </li>
+              
+              <li><a onClick={handleSignOut}>Logout</a></li>
+            </ul>
+          </div>
+        ) : (
+          <ul className="menu menu-horizontal px-1">
+            <li><NavLink to='/login'>Join US</NavLink></li>
+          </ul>
+        )}
       </div>
     </div>
   );
