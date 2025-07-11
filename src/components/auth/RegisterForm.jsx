@@ -1,6 +1,7 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import useAuth from "../../hooks/useAuth";
+import Swal from "sweetalert2";
 
 const RegisterForm = () => {
   const {
@@ -9,11 +10,47 @@ const RegisterForm = () => {
     formState: { errors },
   } = useForm();
 
-  const {createUser} = useAuth();
+  const { createUser } = useAuth();
+  const imgbbApiKey = import.meta.env.VITE_IMGBB_API_KEY;
 
-  const onSubmit = (data) => {
-    console.log(data);
-    console.log(createUser);
+  const onSubmit = async (data) => {
+    const imageFile = data.file[0];
+    const formData = new FormData();
+    formData.append("image", imageFile);
+
+    try {
+      const res = await fetch(
+        `https://api.imgbb.com/1/upload?key=${imgbbApiKey}`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      const imgData = await res.json();
+
+      if (imgData.success) {
+        const imageUrl = imgData.data.url;
+        console.log("Uploaded image URL:", imageUrl);
+
+        
+
+        Swal.fire({
+          icon: "success",
+          title: "Registration Successful",
+          
+        });
+      } else {
+        throw new Error("Image upload failed");
+      }
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: error.message,
+      });
+    }
   };
   return (
     <form onSubmit={handleSubmit(onSubmit)} action="">
@@ -28,8 +65,10 @@ const RegisterForm = () => {
           placeholder="Name"
         />
         <label>Upload Your Image</label>
-        <input type="file" className="file-input" 
-        {...register("file",{required: true})}
+        <input
+          type="file"
+          className="file-input"
+          {...register("file", { required: true })}
         />
         <label className="label">Email</label>
         <input
