@@ -44,9 +44,9 @@ const router = createBrowserRouter([
 ]);
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    
-      <ToastContainer position="top-center" />
+    <ToastContainer position="top-center" />
+    <div className="font-open-sans max-w-7xl mx-auto">
       <RouterProvider router={router} />
-    
+    </div>
   </StrictMode>
 );
