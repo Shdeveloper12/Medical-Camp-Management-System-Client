@@ -157,4 +157,25 @@ export const apiUtils = {
   },
 };
 
+// ========== CONVENIENCE EXPORTS ==========
+
+// Export individual functions for easier imports
+export const getAllCamps = campAPI.getAllCamps;
+export const getCampById = campAPI.getCampById;
+export const createCamp = campAPI.createCamp;
+export const updateCamp = campAPI.updateCamp;
+export const deleteCamp = campAPI.deleteCamp;
+
+export const registerForCamp = (campId, registrationData) => 
+  registrationAPI.joinCamp({ ...registrationData, campId });
+export const getParticipantRegistrations = registrationAPI.getParticipantRegistrations;
+export const getOrganizerRegistrations = registrationAPI.getOrganizerRegistrations;
+export const updateRegistrationStatus = registrationAPI.updateRegistrationStatus;
+
+export const makePayment = paymentAPI.processPayment;
+export const getPaymentHistory = paymentAPI.getPaymentHistory;
+
+export const submitFeedback = feedbackAPI.submitFeedback;
+export const getFeedbackForCamp = feedbackAPI.getCampFeedbacks;
+
 export default api;

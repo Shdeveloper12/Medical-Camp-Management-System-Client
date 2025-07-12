@@ -6,15 +6,13 @@ import Footer from '../components/common/Footer';
 const MainRoutes = () => {
     return (
        <>
-       <div className='flex flex-col min-h-screen'>
+       <div className='min-h-screen bg-gray-50'>
         <Navber></Navber>
-        <main className='flex-grow'>
+        <main>
              <Outlet></Outlet>
         </main>
-       
         <Footer></Footer>
        </div>
-        
        </>
     );
 };

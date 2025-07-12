@@ -59,7 +59,7 @@ const Navber = () => {
   );
   
   return (
-    <div className="navbar bg-white shadow-lg sticky top-0 z-50">
+    <div className="navbar bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
       <div className="navbar-start">
         {/* Mobile menu */}
         <div className="dropdown">
