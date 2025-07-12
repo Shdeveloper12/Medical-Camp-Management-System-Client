@@ -1,7 +1,8 @@
 import React from "react";
-import { Outlet } from "react-router";
+
 import Sidebar from "../common/SideBar";
 import Topbar from "../common/TopBar";
+import { Outlet } from "react-router";
 
 
 const DashboardLayout = () => {

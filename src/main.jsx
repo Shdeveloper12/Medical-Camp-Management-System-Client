@@ -22,6 +22,9 @@ import ParticipantProfile from "./components/dashboard/participant/ParticipantPr
 import ParticipantAnalytics from "./components/dashboard/participant/ParticipantAnalytics.jsx";
 import RegisteredCampsTable from "./components/dashboard/participant/RegisteredCampsTable.jsx";
 import PaymentHistoryTable from "./components/dashboard/participant/PaymentHistoryTable.jsx";
+import PrivateRoute from "./routes/PrivateRoute.jsx";
+import RoleRoute from "./routes/RoleRoute.jsx";
+import CampDetails from "./pages/CampDetails.jsx";
 
 const router = createBrowserRouter([
   {
@@ -38,6 +41,14 @@ const router = createBrowserRouter([
       {
         path: "/availablecamp",
         element: <AvailableCampsPage></AvailableCampsPage>,
+      },
+      {
+        path: "/camp/:id",
+        element: (
+          <PrivateRoute>
+            <CampDetails />
+          </PrivateRoute>
+        ),
       },
     ],
   },
@@ -57,45 +68,81 @@ const router = createBrowserRouter([
   },
   {
     path: '/dashboard',
-    element: <DashboardLayout></DashboardLayout>,
+    element: (
+      <PrivateRoute>
+        <DashboardLayout />
+      </PrivateRoute>
+    ),
     children: [
       {
         index: true,
-        element: <DashboardPage></DashboardPage>
+        element: <DashboardPage />
       },
       // Organizer Routes
       {
         path: 'organizer/profile',
-        element: <OrganizerProfile></OrganizerProfile>
+        element: (
+          <RoleRoute allowedRole="organizer">
+            <OrganizerProfile />
+          </RoleRoute>
+        )
       },
       {
         path: 'organizer/add-camp',
-        element: <AddCampForm></AddCampForm>
+        element: (
+          <RoleRoute allowedRole="organizer">
+            <AddCampForm />
+          </RoleRoute>
+        )
       },
       {
         path: 'organizer/manage-camps',
-        element: <ManageCampsTable></ManageCampsTable>
+        element: (
+          <RoleRoute allowedRole="organizer">
+            <ManageCampsTable />
+          </RoleRoute>
+        )
       },
       {
         path: 'organizer/manage-registered-camps',
-        element: <ManageRegisterCamps></ManageRegisterCamps>
+        element: (
+          <RoleRoute allowedRole="organizer">
+            <ManageRegisterCamps />
+          </RoleRoute>
+        )
       },
       // Participant Routes
       {
         path: 'participant/profile',
-        element: <ParticipantProfile></ParticipantProfile>
+        element: (
+          <RoleRoute allowedRole="participant">
+            <ParticipantProfile />
+          </RoleRoute>
+        )
       },
       {
         path: 'participant/analytics',
-        element: <ParticipantAnalytics></ParticipantAnalytics>
+        element: (
+          <RoleRoute allowedRole="participant">
+            <ParticipantAnalytics />
+          </RoleRoute>
+        )
       },
       {
         path: 'participant/registered-camps',
-        element: <RegisteredCampsTable></RegisteredCampsTable>
+        element: (
+          <RoleRoute allowedRole="participant">
+            <RegisteredCampsTable />
+          </RoleRoute>
+        )
       },
       {
         path: 'participant/payment-history',
-        element: <PaymentHistoryTable></PaymentHistoryTable>
+        element: (
+          <RoleRoute allowedRole="participant">
+            <PaymentHistoryTable />
+          </RoleRoute>
+        )
       }
     ]
   }

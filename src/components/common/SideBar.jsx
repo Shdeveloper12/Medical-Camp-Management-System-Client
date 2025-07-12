@@ -1,25 +1,30 @@
-import { NavLink, useLocation } from "react-router";
-import { FaUser, FaPlus, FaEdit, FaTable, FaChartBar, FaHistory } from "react-icons/fa";
+import { NavLink } from "react-router";
+import { FaUser, FaPlus, FaEdit, FaTable, FaChartBar, FaHistory, FaHome } from "react-icons/fa";
+import useAuth from "../../hooks/useAuth";
 
 const Sidebar = () => {
-  const location = useLocation();
-  const isOrganizer = location.pathname.includes("/organizer");
+  const { user } = useAuth();
+  
+  // Get user role
+  const userRole = user?.role || (user?.displayName === "Organizer" ? "organizer" : "participant");
 
   const organizerLinks = [
-    { to: ".", label: "Profile", icon: <FaUser /> },
-    { to: "add-camp", label: "Add A Camp", icon: <FaPlus /> },
-    { to: "manage-camps", label: "Manage Camps", icon: <FaEdit /> },
-    { to: "manage-registered", label: "Manage Registered Camps", icon: <FaTable /> },
+    { to: "/dashboard", label: "Dashboard", icon: <FaHome /> },
+    { to: "/dashboard/organizer/profile", label: "Profile", icon: <FaUser /> },
+    { to: "/dashboard/organizer/add-camp", label: "Add A Camp", icon: <FaPlus /> },
+    { to: "/dashboard/organizer/manage-camps", label: "Manage Camps", icon: <FaEdit /> },
+    { to: "/dashboard/organizer/manage-registered-camps", label: "Manage Registered", icon: <FaTable /> },
   ];
 
   const participantLinks = [
-    { to: ".", label: "Analytics", icon: <FaChartBar /> },
-    { to: "profile", label: "Profile", icon: <FaUser /> },
-    { to: "registered-camps", label: "Registered Camps", icon: <FaTable /> },
-    { to: "payment-history", label: "Payment History", icon: <FaHistory /> },
+    { to: "/dashboard", label: "Dashboard", icon: <FaHome /> },
+    { to: "/dashboard/participant/analytics", label: "Analytics", icon: <FaChartBar /> },
+    { to: "/dashboard/participant/profile", label: "Profile", icon: <FaUser /> },
+    { to: "/dashboard/participant/registered-camps", label: "Registered Camps", icon: <FaTable /> },
+    { to: "/dashboard/participant/payment-history", label: "Payment History", icon: <FaHistory /> },
   ];
 
-  const links = isOrganizer ? organizerLinks : participantLinks;
+  const links = userRole === "organizer" ? organizerLinks : participantLinks;
 
   return (
     <aside className="w-64  border-r shadow-md hidden md:block">
