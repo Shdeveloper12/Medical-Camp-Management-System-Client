@@ -76,9 +76,9 @@ const Navber = () => {
             >
               <p className="text-center text-green-500">{user.displayName}</p>
               <li>
-                <a className="justify-between">
+                <NavLink to="/dashboard" className="justify-between">
                   Dashboard
-                </a>
+                </NavLink>
               </li>
               
               <li><a onClick={handleSignOut}>Logout</a></li>
