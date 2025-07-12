@@ -1,10 +1,16 @@
 import React from 'react';
 import Banner from '../components/homepage/Banner';
+import PopularCamps from '../components/homepage/PopularCamps';
+import FeedbackRatings from '../components/homepage/FeedbackRatings';
+import CustomSection from '../components/homepage/CustomSection';
 
 const HomePage = () => {
     return (
         <div>
-            <Banner></Banner>
+            <Banner />
+            <PopularCamps />
+            <FeedbackRatings />
+            <CustomSection />
         </div>
     );
 };

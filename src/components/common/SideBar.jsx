@@ -28,7 +28,7 @@ const Sidebar = () => {
 
   return (
     <aside className="w-64  border-r shadow-md hidden md:block">
-      <div className="p-6 text-xl font-bold border-b">Dashboard</div>
+      <div className=""></div>
       <nav className="p-4 space-y-2">
         {links.map((link) => (
           <NavLink

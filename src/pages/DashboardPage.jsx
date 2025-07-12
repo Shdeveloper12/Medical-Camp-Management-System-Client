@@ -110,7 +110,7 @@ const DashboardPage = () => {
                 </div>
 
                 {/* Recent Camps Table */}
-                <div className="bg-white p-6 rounded-lg shadow">
+                <div className=" p-6 rounded-lg shadow">
                     <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
                         <FaChartLine className="text-blue-500" />
                         Recent Camps
@@ -144,7 +144,7 @@ const DashboardPage = () => {
                 </div>
 
                 {/* Quick Actions */}
-                <div className="bg-white p-6 rounded-lg shadow">
+                <div className=" p-6 rounded-lg shadow">
                     <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <QuickActionCard 
@@ -209,14 +209,14 @@ const DashboardPage = () => {
             </div>
 
             {/* Recent Activity */}
-            <div className="bg-white p-6 rounded-lg shadow">
+            <div className=" p-6 rounded-lg shadow">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
                     <FaChartLine className="text-green-500" />
                     Recent Activity
                 </h2>
                 <div className="space-y-3">
                     {dashboardData?.recentActivity?.map((activity) => (
-                        <div key={activity.id} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div key={activity.id} className="flex items-center justify-between p-3  rounded-md border">
                             <span className="font-medium">{activity.action}</span>
                             <span className="text-gray-500 text-sm">{activity.date}</span>
                         </div>
@@ -225,7 +225,7 @@ const DashboardPage = () => {
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-white p-6 rounded-lg shadow">
+            <div className=" p-6 rounded-lg shadow">
                 <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <QuickActionCard 
@@ -254,7 +254,7 @@ const DashboardPage = () => {
 
 // Utility Components
 const StatCard = ({ icon, title, value, subtitle }) => (
-    <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
+    <div className="bg-green-200 p-6 rounded-lg shadow hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between">
             <div>
                 <p className="text-gray-500 text-sm font-medium">{title}</p>
@@ -269,11 +269,11 @@ const StatCard = ({ icon, title, value, subtitle }) => (
 const QuickActionCard = ({ icon, title, description, link }) => (
     <Link 
         to={link}
-        className="block p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+        className="block p-4  rounded-lg bg-green-200 transition-colors"
     >
         <div className="flex items-center gap-3 mb-2">
             <div className="text-blue-500 text-xl">{icon}</div>
-            <h3 className="font-semibold">{title}</h3>
+            <h3 className="font-semibold text-black">{title}</h3>
         </div>
         <p className="text-gray-600 text-sm">{description}</p>
     </Link>

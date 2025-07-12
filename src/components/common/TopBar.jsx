@@ -8,7 +8,7 @@ const Topbar = () => {
 
   return (
     <div className="flex items-center justify-between px-4 py-2  border-b shadow-sm">
-      <h2 className="text-lg font-bold">Welcome, {user?.displayName || "User"}</h2>
+      <div className="text-xl font-bold"><Link to="/">Medical Camp Management</Link></div>
       <div className="flex items-center gap-4">
         <img
           src={user?.photoURL || "/default-avatar.png"}
