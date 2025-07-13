@@ -54,18 +54,22 @@ const Modal = ({
         >
             {/* Backdrop */}
             <div 
-                className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0"
+                className="flex items-center justify-center min-h-screen px-4 pt-4  pb-20 text-center sm:block sm:p-0"
                 onClick={handleBackdropClick}
             >
+                {/* Background overlay */}
                 <div 
-                    className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+                    className="fixed inset-0 bg-black bg-opacity-150 transition-opacity"
                     aria-hidden="true"
                 />
+
+                {/* This element is to trick the browser into centering the modal contents */}
+                <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
                 {/* Modal */}
                 <div
                     className={`
-                        inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl 
+                        relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl 
                         transform transition-all sm:my-8 sm:align-middle w-full
                         ${sizeClasses[size]}
                         ${className}
@@ -108,9 +112,7 @@ const Modal = ({
                     )}
 
                     {/* Content */}
-                    <div className="px-6 py-4">
-                        {children}
-                    </div>
+                    {children}
                 </div>
             </div>
         </div>
