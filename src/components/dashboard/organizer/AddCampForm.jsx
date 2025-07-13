@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import Swal from 'sweetalert2';
 import { campAPI } from '../../../services/api';
 import Button from '../../common/Button';
 
@@ -34,6 +35,59 @@ const AddCampForm = ({ onCampAdded }) => {
             const response = await campAPI.createCamp(campData);
             
             if (response.data.message === "Camp created successfully") {
+                // Show beautiful SweetAlert2 success message
+                await Swal.fire({
+                    title: 'Camp Created Successfully! 🎉',
+                    html: `
+                        <div class="text-center">
+                            <div class="mb-4">
+                                <div class="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-left">
+                                <h4 class="font-semibold text-green-800 mb-3">📋 Camp Details:</h4>
+                                <div class="space-y-2 text-sm text-green-700">
+                                    <p><strong>🏥 Name:</strong> ${data.campName}</p>
+                                    <p><strong>📅 Date:</strong> ${new Date(data.dateTime).toLocaleDateString('en-US', { 
+                                        weekday: 'long', 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}</p>
+                                    <p><strong>📍 Location:</strong> ${data.location}</p>
+                                    <p><strong>💰 Fees:</strong> $${data.campFees}</p>
+                                    <p><strong>👨‍⚕️ Professional:</strong> ${data.healthcareProfessional}</p>
+                                    <p><strong>🎯 Target:</strong> ${data.targetAudience}</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                <div class="text-sm text-blue-700">
+                                    <p>✅ <strong>Your camp is now live and ready for participants!</strong></p>
+                                    <p>✅ Participants can view and register for this camp</p>
+                                    <p>✅ You can manage registrations from your dashboard</p>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'success',
+                    confirmButtonColor: '#10b981',
+                    confirmButtonText: '🎯 Awesome! View My Camps',
+                    showConfirmButton: true,
+                    timer: 8000,
+                    timerProgressBar: true,
+                    allowOutsideClick: false,
+                    customClass: {
+                        popup: 'swal2-popup-custom',
+                        title: 'text-xl font-bold text-green-800',
+                        htmlContainer: 'text-sm'
+                    }
+                });
+
                 toast.success('Camp created successfully!');
                 reset();
                 if (onCampAdded) {
@@ -45,6 +99,31 @@ const AddCampForm = ({ onCampAdded }) => {
         } catch (error) {
             console.error('Error creating camp:', error);
             const errorMessage = error.response?.data?.error || error.message || 'Failed to create camp';
+            
+            // Show error SweetAlert
+            await Swal.fire({
+                title: 'Failed to Create Camp',
+                html: `
+                    <div class="text-center">
+                        <div class="mb-4">
+                            <div class="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                                <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <p class="text-red-700 mb-2"><strong>❌ Error:</strong> ${errorMessage}</p>
+                            <p class="text-red-600 text-sm">Please check your information and try again.</p>
+                            <p class="text-red-600 text-sm">If the problem persists, contact support.</p>
+                        </div>
+                    </div>
+                `,
+                icon: 'error',
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: '🔄 Try Again'
+            });
+            
             toast.error(errorMessage);
         } finally {
             setLoading(false);

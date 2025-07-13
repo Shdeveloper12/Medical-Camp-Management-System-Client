@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import Swal from 'sweetalert2';
 import { campAPI } from '../../../services/api';
 import LoadingSpinner from '../../common/LoadingSpinner';
 import Modal from '../../common/Modal';
@@ -86,6 +87,45 @@ const ManageCampsTable = () => {
     };
 
     const handleUpdate = async (data) => {
+        console.log('handleUpdate called with data:', data);
+        console.log('editModal.camp:', editModal.camp);
+        
+        // Show SweetAlert2 confirmation dialog
+        const result = await Swal.fire({
+            title: 'Update Medical Camp?',
+            html: `
+                <div class="text-left">
+                    <p class="mb-3"><strong>Are you sure you want to update this camp?</strong></p>
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
+                        <p><strong>📋 Camp:</strong> ${data.campName}</p>
+                        <p><strong>📅 Date:</strong> ${new Date(data.dateTime).toLocaleDateString()}</p>
+                        <p><strong>📍 Location:</strong> ${data.location}</p>
+                        <p><strong>💰 Fees:</strong> $${data.campFees}</p>
+                        <p><strong>👨‍⚕️ Professional:</strong> ${data.healthcareProfessional}</p>
+                    </div>
+                </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: '✅ Yes, Update Camp!',
+            cancelButtonText: '❌ Cancel',
+            reverseButtons: true,
+            focusConfirm: false,
+            customClass: {
+                popup: 'swal2-popup-custom',
+                title: 'text-lg font-semibold',
+                htmlContainer: 'text-sm'
+            }
+        });
+
+        // If user cancelled, don't proceed
+        if (!result.isConfirmed) {
+            console.log('Update cancelled by user');
+            return;
+        }
+        
         try {
             setUpdateLoading(true);
             
@@ -104,27 +144,73 @@ const ManageCampsTable = () => {
                     .filter(Boolean),
             };
 
+            console.log('Sending camp data to API:', campData);
+            console.log('Camp ID:', editModal.camp._id);
+
             const response = await campAPI.updateCamp(editModal.camp._id, campData);
+            console.log('API response:', response);
             
-            if (response.data.message === "Camp updated successfully" || response.status === 200) {
+            if (response.status === 200 || response.data?.message === "Camp updated successfully") {
+                // Show success SweetAlert
+                await Swal.fire({
+                    title: 'Success!',
+                    html: `
+                        <div class="text-center">
+                            <p class="mb-3">🎉 <strong>${data.campName}</strong> has been updated successfully!</p>
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-3 text-sm">
+                                <p>✅ All changes have been saved</p>
+                                <p>✅ Camp data is now up to date</p>
+                                <p>✅ Participants will see the latest information</p>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'success',
+                    confirmButtonColor: '#10b981',
+                    confirmButtonText: '🎯 Perfect!',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+                
                 toast.success('Camp updated successfully!');
                 
                 // Update the camp in the local state
                 setCamps(camps.map(camp => 
                     camp._id === editModal.camp._id 
-                        ? { ...camp, ...campData } 
+                        ? { ...camp, ...campData, _id: editModal.camp._id } 
                         : camp
                 ));
                 
                 setEditModal({ isOpen: false, camp: null });
                 resetForm();
+                
+                // Refresh camps to get latest data
+                await fetchCamps();
             } else {
                 throw new Error('Failed to update camp');
             }
         } catch (error) {
             console.error('Error updating camp:', error);
+            console.error('Error response:', error.response?.data);
             const errorMessage = error.response?.data?.error || error.message || 'Failed to update camp';
-            toast.error(errorMessage);
+            
+            // Show error SweetAlert
+            await Swal.fire({
+                title: 'Update Failed!',
+                html: `
+                    <div class="text-center">
+                        <p class="mb-3">❌ <strong>Could not update the camp</strong></p>
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-3 text-sm">
+                            <p><strong>Error:</strong> ${errorMessage}</p>
+                            <p>Please try again or contact support if the problem persists.</p>
+                        </div>
+                    </div>
+                `,
+                icon: 'error',
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: '🔄 Try Again'
+            });
+            
+            toast.error(`Update failed: ${errorMessage}`);
         } finally {
             setUpdateLoading(false);
         }
@@ -172,7 +258,6 @@ const ManageCampsTable = () => {
                     Refresh
                 </Button>
                 
-       
                 
             </div>
 
@@ -355,7 +440,20 @@ const ManageCampsTable = () => {
                 title="Edit Medical Camp"
                 size="lg"
             >
-                <form onSubmit={handleSubmit(handleUpdate)} className="space-y-6 p-6">
+                <form 
+                    onSubmit={handleSubmit(
+                        (data) => {
+                            console.log('Form submitted with valid data:', data);
+                            handleUpdate(data);
+                        },
+                        (errors) => {
+                            console.log('Form validation errors:', errors);
+                            toast.error('Please fix the form errors before submitting');
+                        }
+                    )} 
+                    className="space-y-6 p-6"
+                >
+                    {console.log('Form rendered, editModal.camp:', editModal.camp)}
                         {/* Camp Name */}
                         <div>
                             <label htmlFor="edit-campName" className="block text-sm text-gray-700 font-medium  mb-2">
@@ -554,11 +652,12 @@ const ManageCampsTable = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex space-x-3 justify-end  border-t border-gray-200">
+                        <div className="flex space-x-3 justify-end pt-6 border-t border-gray-200">
                             <Button
                                 type="button"
                                 variant="secondary"
                                 onClick={() => {
+                                    console.log('Cancel button clicked');
                                     setEditModal({ isOpen: false, camp: null });
                                     resetForm();
                                 }}
@@ -566,11 +665,19 @@ const ManageCampsTable = () => {
                             >
                                 Cancel
                             </Button>
+                            
                             <Button
-                                type="submit"
+                                type="button"
                                 variant="primary"
                                 loading={updateLoading}
                                 disabled={updateLoading}
+                                onClick={handleSubmit((data) => {
+                                    console.log('Update button clicked with form data:', data);
+                                    handleUpdate(data);
+                                }, (errors) => {
+                                    console.log('Form validation errors:', errors);
+                                    toast.error('Please fix the form errors before submitting');
+                                })}
                             >
                                 {updateLoading ? 'Updating...' : 'Update Camp'}
                             </Button>
