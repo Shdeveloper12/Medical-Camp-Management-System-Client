@@ -31,7 +31,7 @@ const Navber = () => {
 
   const links = (
     <>
-      <li>
+      <li className="text-blue-400">
         <NavLink 
           to="/" 
           className={({ isActive }) =>
@@ -43,7 +43,7 @@ const Navber = () => {
           Home
         </NavLink>
       </li>
-      <li>
+      <li className="text-blue-400">
         <NavLink 
           to="/availablecamp" 
           className={({ isActive }) =>
@@ -139,7 +139,7 @@ const Navber = () => {
                 <p className="font-semibold text-gray-800 truncate">
                   {user.displayName || user.name || "User"}
                 </p>
-                <p className="text-sm text-gray-500 truncate">{user.email}</p>
+                <p className="text-sm text-gray-700 truncate">{user.email}</p>
                 <span className="inline-block mt-1 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
                   {user.role || "Participant"}
                 </span>
@@ -152,8 +152,8 @@ const Navber = () => {
                   className="flex items-center justify-between hover:bg-blue-50 rounded-lg transition-colors"
                   onClick={closeDropdown}
                 >
-                  <span className="flex items-center">
-                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <span className="flex items-center text-blue-500">
+                    <svg className="w-4  h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                     Dashboard
@@ -163,21 +163,8 @@ const Navber = () => {
                   </svg>
                 </NavLink>
               </li>
-
-              <li>
-                <NavLink 
-                  to="/profile" 
-                  className="flex items-center hover:bg-blue-50 rounded-lg transition-colors"
-                  onClick={closeDropdown}
-                >
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  My Profile
-                </NavLink>
-              </li>
-
-              <div className="divider my-1"></div>
+              
+              <div className="my-1"></div>
 
               <li>
                 <button 
