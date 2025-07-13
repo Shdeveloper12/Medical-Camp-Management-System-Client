@@ -7,6 +7,8 @@ import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
 import { getCampById, registerForCamp } from '../services/api';
 import toast from 'react-hot-toast';
+import { disableInstantTransitions } from 'framer-motion';
+import Swal from 'sweetalert2';
 
 const CampDetails = () => {
     const { id } = useParams();
@@ -34,37 +36,16 @@ const CampDetails = () => {
             try {
                 setLoading(true);
                 const response = await getCampById(id);
-                setCamp(response.data);
+                
+                if (response.data) {
+                    setCamp(response.data);
+                } else {
+                    throw new Error('Camp not found');
+                }
             } catch (error) {
                 console.error('Error fetching camp details:', error);
                 toast.error('Failed to load camp details. Please try again.');
-                
-                // Fallback mock data
-                const mockCamp = {
-                    _id: id,
-                    name: 'General Health Checkup Camp',
-                    image: '/api/placeholder/800/400',
-                    fees: 50,
-                    location: 'Downtown Community Center',
-                    address: '123 Main Street, Downtown, City 12345',
-                    healthcareProfessional: 'Dr. Smith',
-                    participantCount: 45,
-                    maxParticipants: 100,
-                    description: 'Comprehensive health screening including blood pressure, diabetes, and general wellness check. Our experienced healthcare professionals will provide thorough examinations and consultations.',
-                    detailedDescription: 'This comprehensive health camp offers a wide range of medical services designed to assess and improve your overall health. Our team of qualified healthcare professionals will conduct thorough screenings and provide personalized health recommendations.',
-                    dateTime: '2025-07-20T10:00:00Z',
-                    endTime: '2025-07-20T16:00:00Z',
-                    targetAudience: 'Adults',
-                    specializedServices: ['Blood Pressure Check', 'Diabetes Screening', 'BMI Assessment', 'Cholesterol Test', 'Vision Test'],
-                    requirements: ['Valid ID', 'Health insurance card (if available)', 'Comfortable clothing', 'Fasting for blood tests (12 hours)'],
-                    facilities: ['Air-conditioned venue', 'Wheelchair accessible', 'Parking available', 'Refreshments provided'],
-                    organizer: {
-                        name: 'City Health Department',
-                        email: 'health@city.gov',
-                        phone: '+1-555-0123'
-                    }
-                };
-                setCamp(mockCamp);
+                setCamp(null);
             } finally {
                 setLoading(false);
             }
@@ -82,22 +63,108 @@ const CampDetails = () => {
             return;
         }
 
+        // Validate required fields
+        const requiredFields = ['name', 'email', 'phone', 'age', 'gender', 'emergencyContact'];
+        const missingFields = requiredFields.filter(field => !registrationData[field]);
+        
+        if (missingFields.length > 0) {
+            toast.error('Please fill in all required fields.');
+            return;
+        }
+
+        // Show confirmation dialog
+        const result = await Swal.fire({
+            title: 'Confirm Registration',
+            html: `
+                <div class="text-left">
+                    <p class="mb-2"><strong>Camp:</strong> ${displayName}</p>
+                    <p class="mb-2"><strong>Fee:</strong> ${formatCurrency(displayFees)}</p>
+                    <p class="mb-2"><strong>Name:</strong> ${registrationData.name}</p>
+                    <p class="mb-2"><strong>Email:</strong> ${registrationData.email}</p>
+                    <p class="mb-2"><strong>Phone:</strong> ${registrationData.phone}</p>
+                    <p class="mb-2"><strong>Payment Method:</strong> ${registrationData.paymentMethod}</p>
+                </div>
+                <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                    <p class="text-sm text-yellow-800">
+                        <strong>Note:</strong> Once confirmed, this registration cannot be cancelled. 
+                        Please ensure all information is correct.
+                    </p>
+                </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3b82f6',
+            cancelButtonColor: '#ef4444',
+            confirmButtonText: 'Yes, Register Now!',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+            customClass: {
+                popup: 'swal2-popup',
+                title: 'swal2-title',
+                htmlContainer: 'swal2-html-container'
+            }
+        });
+
+        if (!result.isConfirmed) {
+            return;
+        }
+
         try {
             setRegistering(true);
             const response = await registerForCamp(id, registrationData);
             
-            if (response.success) {
-                toast.success('Successfully registered for the camp!');
+            console.log('Registration response:', response); // Debug log
+            
+            // Handle axios response structure (response.data contains the actual data)
+            const data = response.data || response;
+            
+            if (data.success) {
+                // Show success alert
+                await Swal.fire({
+                    title: 'Registration Successful!',
+                    text: 'You have been successfully registered for the camp. You will receive a confirmation email shortly.',
+                    icon: 'success',
+                    confirmButtonColor: '#10b981',
+                    confirmButtonText: 'Great!',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+
                 setShowRegistrationModal(false);
                 // Refresh camp data to update participant count
                 const updatedCamp = await getCampById(id);
                 setCamp(updatedCamp.data);
             } else {
-                toast.error(response.message || 'Registration failed. Please try again.');
+                await Swal.fire({
+                    title: 'Registration Failed',
+                    text: data.message || data.error || 'Registration failed. Please try again.',
+                    icon: 'error',
+                    confirmButtonColor: '#ef4444',
+                    confirmButtonText: 'Try Again'
+                });
             }
         } catch (error) {
             console.error('Error registering for camp:', error);
-            toast.error('Registration failed. Please try again.');
+            
+            // Check if it's an HTTP error with response data
+            if (error.response && error.response.data) {
+                const errorData = error.response.data;
+                await Swal.fire({
+                    title: 'Registration Failed',
+                    text: errorData.error || errorData.message || 'Registration failed. Please try again.',
+                    icon: 'error',
+                    confirmButtonColor: '#ef4444',
+                    confirmButtonText: 'Try Again'
+                });
+            } else {
+                await Swal.fire({
+                    title: 'Registration Failed',
+                    text: 'An unexpected error occurred. Please try again.',
+                    icon: 'error',
+                    confirmButtonColor: '#ef4444',
+                    confirmButtonText: 'Try Again'
+                });
+            }
         } finally {
             setRegistering(false);
         }
@@ -143,7 +210,7 @@ const CampDetails = () => {
             <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center">
                     <h2 className="text-2xl font-bold text-gray-900 mb-4">Camp not found</h2>
-                    <p className="text-gray-600 mb-4">The camp you're looking for doesn't exist.</p>
+                    <p className="text-gray-600 mb-4">The camp you're looking for doesn't exist or couldn't be loaded.</p>
                     <Button onClick={() => navigate('/availablecamp')} variant="primary">
                         Browse Available Camps
                     </Button>
@@ -152,22 +219,29 @@ const CampDetails = () => {
         );
     }
 
-    const isRegistrationFull = camp.participantCount >= camp.maxParticipants;
+    // Handle both backend (campName, campFees) and frontend (name, fees) field names
+    const displayName = camp.campName || camp.name || 'Untitled Camp';
+    const displayFees = camp.campFees || camp.fees || 0;
+    const displayParticipantCount = camp.participantCount || 0;
+    const displayMaxParticipants = camp.maxParticipants || 100;
+    const displayImage = camp.image || "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=800";
+
+    const isRegistrationFull = displayParticipantCount >= displayMaxParticipants;
 
     return (
         <div className="min-h-screen bg-gray-50 py-8">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header Image */}
-                <div className="relative h-64 md:h-80 rounded-lg overflow-hidden mb-8">
+                <div className="relative h-64 md:h-80 rounded-lg  overflow-hidden mb-8">
                     <img
-                        src={camp.image || '/api/placeholder/800/400'}
-                        alt={camp.name}
-                        className="w-full h-full object-cover"
+                        src={displayImage}
+                        alt={displayName}
+                        className="w-full opacity-50 h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black bg-opacity-40 flex items-end">
-                        <div className="p-6 text-white">
-                            <h1 className="text-3xl md:text-4xl font-bold mb-2">{camp.name}</h1>
-                            <p className="text-lg opacity-90">{camp.location}</p>
+                    <div className="absolute inset-0 bg-opacity-40 flex items-end">
+                        <div className="p-6 text-blue-600">
+                            <h1 className="text-3xl md:text-4xl font-bold mb-2">{displayName}</h1>
+                            <p className="text-lg opacity-90">{camp.location || 'Location TBA'}</p>
                         </div>
                     </div>
                 </div>
@@ -178,26 +252,28 @@ const CampDetails = () => {
                         {/* Overview */}
                         <div className="bg-white rounded-lg shadow-md p-6">
                             <h2 className="text-2xl font-bold text-gray-900 mb-4">Overview</h2>
-                            <p className="text-gray-700 mb-4">{camp.description}</p>
+                            <p className="text-gray-700 mb-4">{camp.description || 'No description available.'}</p>
                             {camp.detailedDescription && (
                                 <p className="text-gray-700">{camp.detailedDescription}</p>
                             )}
                         </div>
 
                         {/* Specialized Services */}
-                        <div className="bg-white rounded-lg shadow-md p-6">
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">Services Offered</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                {camp.specializedServices?.map((service, index) => (
-                                    <div key={index} className="flex items-center p-3 bg-blue-50 rounded-lg">
-                                        <svg className="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                        <span className="text-gray-800">{service}</span>
-                                    </div>
-                                ))}
+                        {camp.specializedServices && camp.specializedServices.length > 0 && (
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-2xl font-bold text-gray-900 mb-4">Services Offered</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {camp.specializedServices.map((service, index) => (
+                                        <div key={index} className="flex items-center p-3 bg-blue-50 rounded-lg">
+                                            <svg className="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                            <span className="text-gray-800">{service}</span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
 
                         {/* Requirements & Facilities */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -243,7 +319,7 @@ const CampDetails = () => {
                         <div className="bg-white rounded-lg shadow-md p-6 sticky top-4">
                             <div className="text-center mb-6">
                                 <div className="text-3xl font-bold text-blue-600 mb-2">
-                                    {formatCurrency(camp.fees)}
+                                    {formatCurrency(displayFees)}
                                 </div>
                                 <p className="text-gray-600">Registration Fee</p>
                             </div>
@@ -257,7 +333,8 @@ const CampDetails = () => {
                                     <div>
                                         <div className="font-medium">{formatDate(camp.dateTime)}</div>
                                         <div className="text-sm text-gray-500">
-                                            {formatTime(camp.dateTime)} - {formatTime(camp.endTime)}
+                                            {formatTime(camp.dateTime)} 
+                                            {camp.endTime && ` - ${formatTime(camp.endTime)}`}
                                         </div>
                                     </div>
                                 </div>
@@ -269,7 +346,7 @@ const CampDetails = () => {
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
                                     <div>
-                                        <div className="font-medium">{camp.location}</div>
+                                        <div className="font-medium">{camp.location || 'Location TBA'}</div>
                                         {camp.address && (
                                             <div className="text-sm text-gray-500">{camp.address}</div>
                                         )}
@@ -282,7 +359,7 @@ const CampDetails = () => {
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
                                     <div>
-                                        <div className="font-medium">{camp.healthcareProfessional}</div>
+                                        <div className="font-medium">{camp.healthcareProfessional || 'TBA'}</div>
                                         <div className="text-sm text-gray-500">Healthcare Professional</div>
                                     </div>
                                 </div>
@@ -294,10 +371,10 @@ const CampDetails = () => {
                                     </svg>
                                     <div>
                                         <div className="font-medium">
-                                            {camp.participantCount} / {camp.maxParticipants} participants
+                                            {displayParticipantCount} / {displayMaxParticipants} participants
                                         </div>
                                         <div className="text-sm text-gray-500">
-                                            {camp.maxParticipants - camp.participantCount} spots remaining
+                                            {displayMaxParticipants - displayParticipantCount} spots remaining
                                         </div>
                                     </div>
                                 </div>
@@ -351,11 +428,11 @@ const CampDetails = () => {
             >
                 <div className="space-y-4">
                     <div className="bg-blue-50 p-4 rounded-lg">
-                        <h4 className="font-medium text-blue-900">Camp: {camp.name}</h4>
-                        <p className="text-blue-700">Fee: {formatCurrency(camp.fees)}</p>
+                        <h4 className="font-medium text-blue-900">Camp: {displayName}</h4>
+                        <p className="text-blue-700">Fee: {formatCurrency(displayFees)}</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Full Name *
@@ -364,8 +441,8 @@ const CampDetails = () => {
                                 type="text"
                                 name="name"
                                 value={registrationData.name}
-                                onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                onChange={disableInstantTransitions}
+                                className="w-full px-3 py-2 border  text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
@@ -378,8 +455,8 @@ const CampDetails = () => {
                                 type="email"
                                 name="email"
                                 value={registrationData.email}
-                                onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                onChange={disableInstantTransitions}
+                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
@@ -393,7 +470,7 @@ const CampDetails = () => {
                                 name="phone"
                                 value={registrationData.phone}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
@@ -407,7 +484,7 @@ const CampDetails = () => {
                                 name="age"
                                 value={registrationData.age}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                                 min="1"
                                 max="120"
@@ -422,7 +499,7 @@ const CampDetails = () => {
                                 name="gender"
                                 value={registrationData.gender}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             >
                                 <option value="">Select Gender</option>
@@ -442,12 +519,12 @@ const CampDetails = () => {
                                 name="emergencyContact"
                                 value={registrationData.emergencyContact}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
                     </div>
-
+                    <div className='p-4'>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                             Medical History (Optional)
@@ -457,7 +534,7 @@ const CampDetails = () => {
                             value={registrationData.medicalHistory}
                             onChange={handleInputChange}
                             rows="3"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             placeholder="Any medical conditions, allergies, or medications..."
                         />
                     </div>
@@ -470,7 +547,7 @@ const CampDetails = () => {
                             name="paymentMethod"
                             value={registrationData.paymentMethod}
                             onChange={handleInputChange}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             required
                         >
                             <option value="card">Credit/Debit Card</option>
@@ -478,8 +555,8 @@ const CampDetails = () => {
                             <option value="bank">Bank Transfer</option>
                         </select>
                     </div>
-
-                    <div className="flex gap-3 pt-4">
+                    </div>
+                    <div className="flex gap-3 p-4">
                         <Button
                             onClick={() => setShowRegistrationModal(false)}
                             variant="outline"

@@ -260,6 +260,8 @@ const ParticipantProfile = () => {
                                     type="email"
                                     {...register('email', {
                                         required: 'Email is required',
+                                        value: displayData.email,
+                                        disabled: true, 
                                         pattern: {
                                             value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                                             message: 'Invalid email address'

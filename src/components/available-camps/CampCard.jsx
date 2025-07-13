@@ -40,7 +40,7 @@ const CampCard = ({ camp }) => {
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden group">
+        <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden group relative">
             {/* Image */}
             <div className="relative h-48 overflow-hidden">
                 <img
@@ -140,9 +140,6 @@ const CampCard = ({ camp }) => {
                     </Link>
                 </div>
             </div>
-
-            {/* Hover Effect Overlay */}
-            <div className="absolute inset-0 bg-blue-600 bg-opacity-0 group-hover:bg-opacity-5 transition-all duration-300 pointer-events-none"></div>
         </div>
     );
 };

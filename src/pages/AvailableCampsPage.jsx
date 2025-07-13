@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import SearchAndSort from '../components/available-camps/SearchAndSort';
-import CampCard from '../components/available-camps/CampCard';
+
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import useAuth from '../hooks/useAuth';
 import { getAllCamps } from '../services/api';
 import toast from 'react-hot-toast';
+import CampCard from '../components/available-camps/CampCard';
 
 
 const AvailableCampsPage = () => {
@@ -160,7 +161,7 @@ const AvailableCampsPage = () => {
                     />
 
                     {/* Results Summary */}
-                    <div className="mb-6">
+                    <div className="mb-6 text-center">
                         <p className="text-gray-600">
                             Showing <span className="font-semibold">{filteredCamps.length}</span> of{' '}
                             <span className="font-semibold">{camps.length}</span> available camps

@@ -6,9 +6,9 @@ import Footer from '../components/common/Footer';
 const MainRoutes = () => {
     return (
        <>
-       <div className='min-h-screen bg-gray-50'>
+       <div className='min-h-screen flex flex-col'>
         <Navber></Navber>
-        <main>
+        <main className='flex-grow'>
              <Outlet></Outlet>
         </main>
         <Footer></Footer>
