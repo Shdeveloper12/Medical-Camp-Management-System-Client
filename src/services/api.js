@@ -47,6 +47,7 @@ export const authAPI = {
   verifyToken: () => api.get('/verify-token'),
   getUserByEmail: (email) => api.get(`/users/${email}`),
   getProfile: () => api.get('/profile'),
+  updateProfile: (profileData) => api.put('/profile', profileData),
 };
 
 // ========== CAMP SERVICES ==========

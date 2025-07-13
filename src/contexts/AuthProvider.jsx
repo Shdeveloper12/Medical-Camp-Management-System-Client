@@ -218,6 +218,63 @@ const AuthProvider = ({ children }) => {
     checkToken();
   }, [getTokenFromLocalStorage, verifyToken, user]);
 
+  // Profile management functions
+  const fetchUserProfile = useCallback(async () => {
+    try {
+      const token = getTokenFromLocalStorage();
+      if (!token) return null;
+
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/profile`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const profileData = await response.json();
+        return profileData;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      return null;
+    }
+  }, [getTokenFromLocalStorage]);
+
+  const updateUserProfile = useCallback(async (profileData) => {
+    try {
+      const token = getTokenFromLocalStorage();
+      if (!token) throw new Error('No authentication token');
+
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/profile`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(profileData),
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        // Update the user state with new profile data
+        setUser(prevUser => ({
+          ...prevUser,
+          ...data.user
+        }));
+        return { success: true, user: data.user };
+      } else {
+        throw new Error(data.error || 'Failed to update profile');
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      return { success: false, error: error.message };
+    }
+  }, [getTokenFromLocalStorage]);
+
   const authInfo = {
     user,
     loading,
@@ -231,6 +288,8 @@ const AuthProvider = ({ children }) => {
     verifyToken,
     loginWithEmailPassword,
     registerUser,
+    fetchUserProfile,
+    updateUserProfile,
   };
 
   return (
