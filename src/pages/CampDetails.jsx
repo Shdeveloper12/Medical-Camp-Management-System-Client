@@ -1,24 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { format } from 'date-fns';
+import { loadStripe } from '@stripe/stripe-js';
+import { Elements } from '@stripe/react-stripe-js';
 import useAuth from '../hooks/useAuth';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
+import PaymentForm from '../components/payment/PaymentForm';
 import { getCampById, registerForCamp } from '../services/api';
+import { STRIPE_PUBLISHABLE_KEY } from '../config/stripe';
 import toast from 'react-hot-toast';
-import { disableInstantTransitions } from 'framer-motion';
 import Swal from 'sweetalert2';
+
+// Initialize Stripe
+const stripePromise = loadStripe(STRIPE_PUBLISHABLE_KEY);
 
 const CampDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { user } = useAuth();
     
+    // Get user role (same logic as RoleRoute)
+    const userRole = user?.role || (user?.displayName === "Organizer" ? "organizer" : "participant");
+    const isOrganizer = userRole === "organizer";
+    
     const [camp, setCamp] = useState(null);
     const [loading, setLoading] = useState(true);
     const [registering, setRegistering] = useState(false);
     const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [paymentLoading, setPaymentLoading] = useState(false);
     const [registrationData, setRegistrationData] = useState({
         name: user?.displayName || '',
         email: user?.email || '',
@@ -63,6 +75,27 @@ const CampDetails = () => {
             return;
         }
 
+        // Check if user is an organizer
+        if (isOrganizer) {
+            await Swal.fire({
+                title: 'Registration Not Allowed',
+                html: `
+                    <div class="text-center">
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                            <p class="text-yellow-700 mb-2">🚫 <strong>Organizers cannot register for camps</strong></p>
+                            <p class="text-yellow-600 text-sm">Only participants are allowed to register for medical camps.</p>
+                            <p class="text-yellow-600 text-sm mt-2">If you want to register as a participant, please create a separate participant account.</p>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                confirmButtonColor: '#f59e0b',
+                confirmButtonText: 'Understood',
+                allowOutsideClick: false
+            });
+            return;
+        }
+
         // Validate required fields
         const requiredFields = ['name', 'email', 'phone', 'age', 'gender', 'emergencyContact'];
         const missingFields = requiredFields.filter(field => !registrationData[field]);
@@ -72,7 +105,47 @@ const CampDetails = () => {
             return;
         }
 
-        // Show confirmation dialog
+        // Check payment method
+        if (registrationData.paymentMethod === 'card' && displayFees > 0) {
+            // Show payment confirmation first
+            const result = await Swal.fire({
+                title: 'Proceed to Payment',
+                html: `
+                    <div class="text-left">
+                        <p class="mb-3">You will be redirected to secure payment processing.</p>
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
+                            <p><strong>Camp:</strong> ${displayName}</p>
+                            <p><strong>Fee:</strong> ${formatCurrency(displayFees)}</p>
+                            <p><strong>Name:</strong> ${registrationData.name}</p>
+                            <p><strong>Email:</strong> ${registrationData.email}</p>
+                        </div>
+                        <div class="mt-4 p-3 bg-green-50 border border-green-200 rounded">
+                            <p class="text-sm text-green-800">
+                                <strong>🔒 Secure Payment:</strong> Your payment is processed securely by Stripe.
+                            </p>
+                        </div>
+                    </div>
+                `,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#ef4444',
+                confirmButtonText: '💳 Proceed to Payment',
+                cancelButtonText: 'Cancel'
+            });
+
+            if (result.isConfirmed) {
+                setShowRegistrationModal(false);
+                setShowPaymentModal(true);
+            }
+        } else {
+            // Free registration or other payment methods
+            await handleFreeRegistration();
+        }
+    };
+
+    const handleFreeRegistration = async () => {
+        // Show confirmation for free/non-card registrations
         const result = await Swal.fire({
             title: 'Confirm Registration',
             html: `
@@ -81,13 +154,11 @@ const CampDetails = () => {
                     <p class="mb-2"><strong>Fee:</strong> ${formatCurrency(displayFees)}</p>
                     <p class="mb-2"><strong>Name:</strong> ${registrationData.name}</p>
                     <p class="mb-2"><strong>Email:</strong> ${registrationData.email}</p>
-                    <p class="mb-2"><strong>Phone:</strong> ${registrationData.phone}</p>
                     <p class="mb-2"><strong>Payment Method:</strong> ${registrationData.paymentMethod}</p>
                 </div>
                 <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
                     <p class="text-sm text-yellow-800">
-                        <strong>Note:</strong> Once confirmed, this registration cannot be cancelled. 
-                        Please ensure all information is correct.
+                        <strong>Note:</strong> Once confirmed, this registration cannot be cancelled.
                     </p>
                 </div>
             `,
@@ -96,33 +167,21 @@ const CampDetails = () => {
             confirmButtonColor: '#3b82f6',
             cancelButtonColor: '#ef4444',
             confirmButtonText: 'Yes, Register Now!',
-            cancelButtonText: 'Cancel',
-            reverseButtons: true,
-            customClass: {
-                popup: 'swal2-popup',
-                title: 'swal2-title',
-                htmlContainer: 'swal2-html-container'
-            }
+            cancelButtonText: 'Cancel'
         });
 
-        if (!result.isConfirmed) {
-            return;
-        }
+        if (!result.isConfirmed) return;
 
         try {
             setRegistering(true);
             const response = await registerForCamp(id, registrationData);
             
-            console.log('Registration response:', response); // Debug log
-            
-            // Handle axios response structure (response.data contains the actual data)
             const data = response.data || response;
             
             if (data.success) {
-                // Show success alert
                 await Swal.fire({
                     title: 'Registration Successful!',
-                    text: 'You have been successfully registered for the camp. You will receive a confirmation email shortly.',
+                    text: 'You have been successfully registered for the camp.',
                     icon: 'success',
                     confirmButtonColor: '#10b981',
                     confirmButtonText: 'Great!',
@@ -131,7 +190,6 @@ const CampDetails = () => {
                 });
 
                 setShowRegistrationModal(false);
-                // Refresh camp data to update participant count
                 const updatedCamp = await getCampById(id);
                 setCamp(updatedCamp.data);
             } else {
@@ -146,7 +204,6 @@ const CampDetails = () => {
         } catch (error) {
             console.error('Error registering for camp:', error);
             
-            // Check if it's an HTTP error with response data
             if (error.response && error.response.data) {
                 const errorData = error.response.data;
                 await Swal.fire({
@@ -168,6 +225,124 @@ const CampDetails = () => {
         } finally {
             setRegistering(false);
         }
+    };
+
+    const handlePaymentSuccess = async (paymentIntent) => {
+        try {
+            setPaymentLoading(true);
+            
+            // Show immediate success feedback
+            toast.success('🎉 Payment processed successfully!', {
+                duration: 3000,
+                position: 'top-center',
+            });
+            
+            // Confirm payment and complete registration on backend
+            const response = await fetch('http://localhost:5000/api/confirm-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access-token')}`,
+                },
+                body: JSON.stringify({
+                    payment_intent_id: paymentIntent.id,
+                    campId: id,
+                    registrationData
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Show comprehensive success message
+                await Swal.fire({
+                    title: '🎉 Registration Complete!',
+                    html: `
+                        <div class="text-center space-y-4">
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                                <h3 class="text-lg font-semibold text-green-800 mb-2">Payment & Registration Successful!</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p class="text-green-700">✅ Payment of $${registrationData.campFees || camp.campFees} processed successfully</p>
+                                    <p class="text-green-700">✅ You are now registered for "${camp.campName}"</p>
+                                    <p class="text-green-700">✅ Registration confirmation email sent</p>
+                                </div>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                <p class="text-blue-700 text-sm font-medium">Payment Details:</p>
+                                <p class="text-blue-600 text-xs font-mono mt-1">
+                                    Transaction ID: ${paymentIntent.id}
+                                </p>
+                                <p class="text-blue-600 text-xs mt-1">
+                                    Amount: $${(paymentIntent.amount / 100).toFixed(2)} USD
+                                </p>
+                            </div>
+                            <div class="text-gray-600 text-sm">
+                                <p>You can view your registration details in your dashboard.</p>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'success',
+                    confirmButtonColor: '#10b981',
+                    confirmButtonText: '🎯 Go to Dashboard',
+                    showCancelButton: true,
+                    cancelButtonText: 'Stay Here',
+                    cancelButtonColor: '#6b7280',
+                    allowOutsideClick: false,
+                    timer: 8000,
+                    timerProgressBar: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Navigate to dashboard
+                        navigate('/dashboard');
+                    }
+                });
+
+                // Close modals
+                setShowPaymentModal(false);
+                setShowRegistrationModal(false);
+                
+                // Refresh camp data to show updated participant count
+                const updatedCamp = await getCampById(id);
+                setCamp(updatedCamp.data);
+            } else {
+                throw new Error(data.error || 'Failed to complete registration');
+            }
+        } catch (error) {
+            console.error('Error confirming payment:', error);
+            await Swal.fire({
+                title: 'Payment Successful, Registration Failed',
+                html: `
+                    <div class="text-center">
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                            <p class="text-yellow-700">⚠️ Your payment was processed successfully</p>
+                            <p class="text-yellow-700">❌ But registration failed to complete</p>
+                            <p class="text-yellow-600 text-sm mt-2">
+                                Please contact support with payment ID: ${paymentIntent.id}
+                            </p>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                confirmButtonColor: '#f59e0b',
+                confirmButtonText: 'Contact Support'
+            });
+        } finally {
+            setPaymentLoading(false);
+        }
+    };
+
+    const handlePaymentError = async (error) => {
+        await Swal.fire({
+            title: 'Payment Failed',
+            text: error || 'Payment could not be processed. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'Try Again'
+        });
     };
 
     const handleInputChange = (e) => {
@@ -383,12 +558,17 @@ const CampDetails = () => {
                             {/* Registration Button */}
                             <Button
                                 onClick={() => setShowRegistrationModal(true)}
-                                disabled={isRegistrationFull}
-                                variant={isRegistrationFull ? "secondary" : "primary"}
+                                disabled={isRegistrationFull || isOrganizer}
+                                variant={isRegistrationFull || isOrganizer ? "secondary" : "primary"}
                                 fullWidth
                                 size="lg"
                             >
-                                {isRegistrationFull ? 'Registration Full' : 'Register Now'}
+                                {isRegistrationFull 
+                                    ? 'Registration Full' 
+                                    : isOrganizer 
+                                    ? 'Organizers Cannot Register'
+                                    : 'Register Now'
+                                }
                             </Button>
 
                             {!user && (
@@ -402,6 +582,22 @@ const CampDetails = () => {
                                     </Button>{' '}
                                     required to register
                                 </p>
+                            )}
+
+                            {user && isOrganizer && (
+                                <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mt-3">
+                                    <div className="flex items-start">
+                                        <svg className="w-5 h-5 text-yellow-500 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                        </svg>
+                                        <div>
+                                            <p className="text-sm font-medium text-yellow-800">Registration Restricted</p>
+                                            <p className="text-xs text-yellow-700 mt-1">
+                                                As an organizer, you cannot register for camps. Only participants can register.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             )}
                         </div>
 
@@ -440,9 +636,10 @@ const CampDetails = () => {
                             <input
                                 type="text"
                                 name="name"
+                                disabled={!!user}
                                 value={registrationData.name}
-                                onChange={disableInstantTransitions}
-                                className="w-full px-3 py-2 border  text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                onChange={handleInputChange}
+                                className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
@@ -454,9 +651,10 @@ const CampDetails = () => {
                             <input
                                 type="email"
                                 name="email"
+                                disabled={!!user} 
                                 value={registrationData.email}
-                                onChange={disableInstantTransitions}
-                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                onChange={handleInputChange}
+                                className="w-full px-3 py-2 border border-gray-300 text-gray-400  rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
@@ -470,7 +668,7 @@ const CampDetails = () => {
                                 name="phone"
                                 value={registrationData.phone}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 border text-gray-400 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border text-gray-400  border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
                             />
                         </div>
@@ -574,6 +772,26 @@ const CampDetails = () => {
                         </Button>
                     </div>
                 </div>
+            </Modal>
+
+            {/* Payment Modal */}
+            <Modal
+                isOpen={showPaymentModal}
+                onClose={() => setShowPaymentModal(false)}
+                title="Secure Payment"
+                size="lg"
+            >
+                <Elements stripe={stripePromise}>
+                    <PaymentForm
+                        amount={displayFees}
+                        campName={displayName}
+                        registrationData={registrationData}
+                        onPaymentSuccess={handlePaymentSuccess}
+                        onPaymentError={handlePaymentError}
+                        loading={paymentLoading}
+                        setLoading={setPaymentLoading}
+                    />
+                </Elements>
             </Modal>
         </div>
     );

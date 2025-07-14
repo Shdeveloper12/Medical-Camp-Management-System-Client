@@ -13,12 +13,29 @@ const ManageRegisterCamps = () => {
     const [selectedRegistration, setSelectedRegistration] = useState(null);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [filterStatus, setFilterStatus] = useState('all');
+    const [filterPaymentStatus, setFilterPaymentStatus] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
     const [sortBy, setSortBy] = useState('newest');
+    const [refreshInterval, setRefreshInterval] = useState(null);
 
-    // Fetch registrations on component mount
+    // Auto-refresh for real-time updates
     useEffect(() => {
+        // Initial fetch
         fetchRegistrations();
+        
+        // Set up auto-refresh every 30 seconds for real-time updates
+        const interval = setInterval(() => {
+            fetchRegistrations();
+        }, 30000);
+        
+        setRefreshInterval(interval);
+        
+        // Cleanup on unmount
+        return () => {
+            if (interval) {
+                clearInterval(interval);
+            }
+        };
     }, []);
 
     const fetchRegistrations = async () => {
@@ -34,6 +51,12 @@ const ManageRegisterCamps = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Manual refresh function
+    const handleRefresh = () => {
+        fetchRegistrations();
+        toast.success('Data refreshed successfully!');
     };
 
     const handleApproveRegistration = async (registrationId) => {
@@ -142,15 +165,34 @@ const ManageRegisterCamps = () => {
         );
     };
 
+    // Calculate analytics
+    const analytics = {
+        total: registrations.length,
+        pending: registrations.filter(r => r.status === 'pending').length,
+        confirmed: registrations.filter(r => r.status === 'confirmed').length,
+        cancelled: registrations.filter(r => r.status === 'cancelled').length,
+        rejected: registrations.filter(r => r.status === 'rejected').length,
+        paidPayments: registrations.filter(r => r.paymentStatus === 'paid').length,
+        pendingPayments: registrations.filter(r => r.paymentStatus === 'pending').length,
+        failedPayments: registrations.filter(r => r.paymentStatus === 'failed').length,
+        totalRevenue: registrations
+            .filter(r => r.paymentStatus === 'paid')
+            .reduce((sum, r) => sum + (r.amountPaid || 0), 0),
+        pendingRevenue: registrations
+            .filter(r => r.paymentStatus === 'pending')
+            .reduce((sum, r) => sum + (r.amountPaid || 0), 0)
+    };
+
     // Filter and sort registrations
     const filteredRegistrations = registrations
         .filter(registration => {
             const matchesStatus = filterStatus === 'all' || registration.status === filterStatus;
+            const matchesPaymentStatus = filterPaymentStatus === 'all' || registration.paymentStatus === filterPaymentStatus;
             const matchesSearch = searchTerm === '' || 
                 registration.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 registration.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 registration.campName.toLowerCase().includes(searchTerm.toLowerCase());
-            return matchesStatus && matchesSearch;
+            return matchesStatus && matchesPaymentStatus && matchesSearch;
         })
         .sort((a, b) => {
             switch (sortBy) {
@@ -162,6 +204,8 @@ const ManageRegisterCamps = () => {
                     return a.name.localeCompare(b.name);
                 case 'camp':
                     return a.campName.localeCompare(b.campName);
+                case 'payment':
+                    return (b.campFees || 0) - (a.campFees || 0);
                 default:
                     return 0;
             }
@@ -189,28 +233,115 @@ const ManageRegisterCamps = () => {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
+            {/* Real-time Analytics Dashboard */}
             <div className="bg-white rounded-lg shadow-md p-6">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-900">Manage Registrations</h2>
+                        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                            <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
+                            Manage Registrations
+                        </h2>
                         <p className="text-gray-600 mt-1">
-                            View and manage all camp registrations
+                            Real-time registration and payment management
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="bg-blue-50 px-3 py-2 rounded-lg">
-                            <span className="text-sm font-medium text-blue-700">
-                                Total: {registrations.length} registrations
-                            </span>
+                    <div className="flex items-center gap-3">
+                        <Button
+                            onClick={handleRefresh}
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center gap-2"
+                        >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Refresh
+                        </Button>
+                        <div className="text-xs text-gray-500">
+                            Auto-refresh: 30s
+                        </div>
+                    </div>
+                </div>
+
+                {/* Analytics Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-medium text-blue-600">Total Registrations</p>
+                                <p className="text-2xl font-bold text-blue-900">{analytics.total}</p>
+                            </div>
+                            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-medium text-green-600">Total Revenue</p>
+                                <p className="text-2xl font-bold text-green-900">${analytics.totalRevenue}</p>
+                            </div>
+                            <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-medium text-yellow-600">Pending Payments</p>
+                                <p className="text-2xl font-bold text-yellow-900">{analytics.pendingPayments}</p>
+                                <p className="text-xs text-yellow-600">${analytics.pendingRevenue} pending</p>
+                            </div>
+                            <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <svg className="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-medium text-emerald-600">Confirmed</p>
+                                <p className="text-2xl font-bold text-emerald-900">{analytics.confirmed}</p>
+                            </div>
+                            <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-medium text-orange-600">Pending Approval</p>
+                                <p className="text-2xl font-bold text-orange-900">{analytics.pending}</p>
+                            </div>
+                            <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Filters and Search */}
+            {/* Enhanced Filters and Search */}
             <div className="bg-white rounded-lg shadow-md p-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Filters & Search</h3>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     {/* Search */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -228,7 +359,7 @@ const ManageRegisterCamps = () => {
                     {/* Status Filter */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Filter by Status
+                            Registration Status
                         </label>
                         <select
                             value={filterStatus}
@@ -240,6 +371,23 @@ const ManageRegisterCamps = () => {
                             <option value="confirmed">Confirmed</option>
                             <option value="cancelled">Cancelled</option>
                             <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    {/* Payment Status Filter */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Payment Status
+                        </label>
+                        <select
+                            value={filterPaymentStatus}
+                            onChange={(e) => setFilterPaymentStatus(e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                            <option value="all">All Payments</option>
+                            <option value="paid">Paid</option>
+                            <option value="pending">Pending</option>
+                            <option value="failed">Failed</option>
                         </select>
                     </div>
 
@@ -257,6 +405,7 @@ const ManageRegisterCamps = () => {
                             <option value="oldest">Oldest First</option>
                             <option value="name">Name (A-Z)</option>
                             <option value="camp">Camp Name</option>
+                            <option value="payment">Payment Amount</option>
                         </select>
                     </div>
                 </div>
@@ -287,7 +436,7 @@ const ManageRegisterCamps = () => {
                                         Participant
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Camp
+                                        Camp & Fees
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         Registration Date
@@ -296,7 +445,7 @@ const ManageRegisterCamps = () => {
                                         Status
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Payment
+                                        Payment Details
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         Actions
@@ -320,8 +469,13 @@ const ManageRegisterCamps = () => {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="text-sm font-medium text-gray-900">
-                                                {registration.campName}
+                                            <div>
+                                                <div className="text-sm font-medium text-gray-900">
+                                                    {registration.campName}
+                                                </div>
+                                                <div className="text-sm font-semibold text-green-600">
+                                                    ${registration.amountPaid || 0}
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -331,7 +485,17 @@ const ManageRegisterCamps = () => {
                                             {getStatusBadge(registration.status)}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            {getPaymentStatusBadge(registration.paymentStatus)}
+                                            <div className="space-y-1">
+                                                {getPaymentStatusBadge(registration.paymentStatus)}
+                                                <div className="text-xs text-gray-500 capitalize">
+                                                    via {registration.paymentMethod || 'card'}
+                                                </div>
+                                                {registration.paymentIntentId && (
+                                                    <div className="text-xs text-gray-400 font-mono">
+                                                        ID: {registration.paymentIntentId.slice(-8)}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                             <Button
@@ -372,11 +536,11 @@ const ManageRegisterCamps = () => {
                 )}
             </div>
 
-            {/* Registration Details Modal */}
+            {/* Enhanced Registration Details Modal */}
             <Modal
                 isOpen={showDetailsModal}
                 onClose={() => setShowDetailsModal(false)}
-                title="Registration Details"
+                title="Registration & Payment Details"
                 size="lg"
             >
                 {selectedRegistration && (
@@ -384,11 +548,69 @@ const ManageRegisterCamps = () => {
                         {/* Camp Information */}
                         <div className="bg-blue-50 p-4 rounded-lg">
                             <h4 className="font-medium text-blue-900 mb-2">Camp Information</h4>
-                            <p className="text-blue-800">{selectedRegistration.campName}</p>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-blue-800 font-medium">{selectedRegistration.campName}</p>
+                                </div>
+                                <div>
+                                    <p className="text-blue-800">
+                                        <span className="font-medium">Fee:</span> ${selectedRegistration.amountPaid || 0}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Payment Information */}
+                        <div className="bg-green-50 p-4 rounded-lg">
+                            <h4 className="font-medium text-green-900 mb-3">Payment Information</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-green-700 mb-1">
+                                        Payment Status
+                                    </label>
+                                    <div className="mt-1">
+                                        {getPaymentStatusBadge(selectedRegistration.paymentStatus)}
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-green-700 mb-1">
+                                        Payment Method
+                                    </label>
+                                    <p className="text-green-900 capitalize">{selectedRegistration.paymentMethod || 'card'}</p>
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-green-700 mb-1">
+                                        Amount
+                                    </label>
+                                    <p className="text-green-900 font-semibold">${selectedRegistration.amountPaid || 0}</p>
+                                </div>
+                            </div>
+                            
+                            {selectedRegistration.paymentIntentId && (
+                                <div className="mt-3 pt-3 border-t border-green-200">
+                                    <label className="block text-sm font-medium text-green-700 mb-1">
+                                        Payment Transaction ID
+                                    </label>
+                                    <p className="text-green-900 font-mono text-sm bg-green-100 p-2 rounded">
+                                        {selectedRegistration.paymentIntentId}
+                                    </p>
+                                </div>
+                            )}
+                            
+                            {selectedRegistration.paymentDate && (
+                                <div className="mt-3">
+                                    <label className="block text-sm font-medium text-green-700 mb-1">
+                                        Payment Date
+                                    </label>
+                                    <p className="text-green-900">{formatDateTime(selectedRegistration.paymentDate)}</p>
+                                </div>
+                            )}
                         </div>
 
                         {/* Participant Details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Full Name
@@ -434,7 +656,7 @@ const ManageRegisterCamps = () => {
 
                         {/* Medical History */}
                         {selectedRegistration.medicalHistory && (
-                            <div>
+                            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Medical History
                                 </label>
@@ -445,7 +667,7 @@ const ManageRegisterCamps = () => {
                         )}
 
                         {/* Registration Status */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 *:p-4 bg-gray-50 rounded-lg">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Registration Date
@@ -455,29 +677,12 @@ const ManageRegisterCamps = () => {
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Status
+                                    Registration Status
                                 </label>
                                 <div className="mt-1">
                                     {getStatusBadge(selectedRegistration.status)}
                                 </div>
                             </div>
-                            
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Payment Status
-                                </label>
-                                <div className="mt-1">
-                                    {getPaymentStatusBadge(selectedRegistration.paymentStatus)}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Payment Method */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Payment Method
-                            </label>
-                            <p className="text-gray-900 capitalize">{selectedRegistration.paymentMethod}</p>
                         </div>
 
                         {/* Action Buttons */}

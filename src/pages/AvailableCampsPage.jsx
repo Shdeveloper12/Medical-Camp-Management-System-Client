@@ -25,19 +25,28 @@ const AvailableCampsPage = () => {
         const fetchCamps = async () => {
             try {
                 setLoading(true);
+                console.log('Fetching camps from API...');
                 const response = await getAllCamps();
                 console.log('API Response:', response);
+                console.log('Response data:', response.data);
                 
                 // Handle the backend response structure
                 const campsData = response.data?.camps || response.data || [];
+                console.log('Processed camps data:', campsData);
+                
                 setCamps(campsData);
                 setFilteredCamps(campsData);
                 
                 if (campsData.length === 0) {
+                    console.log('No camps found in response');
                     toast.info('No camps available at the moment.');
+                } else {
+                    console.log(`Found ${campsData.length} camps`);
+                    toast.success(`Loaded ${campsData.length} camps successfully!`);
                 }
             } catch (error) {
                 console.error('Error fetching camps:', error);
+                console.error('Error details:', error.response);
                 const errorMessage = error.response?.data?.error || 'Failed to load camps. Please check your connection.';
                 toast.error(errorMessage);
                 setCamps([]);

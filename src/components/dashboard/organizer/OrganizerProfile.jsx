@@ -5,13 +5,15 @@ import Swal from 'sweetalert2';
 import useAuth from '../../../hooks/useAuth';
 import Button from '../../common/Button';
 import LoadingSpinner from '../../common/LoadingSpinner';
+import { authAPI } from '../../../services/api';
 
 
 const OrganizerProfile = () => {
-    const { user } = useAuth();
+    const { user, setUser } = useAuth();
     const [loading, setLoading] = useState(false);
     const [editMode, setEditMode] = useState(false);
-    
+    const [profileData, setProfileData] = useState(null);
+    const [fetchingProfile, setFetchingProfile] = useState(true);
 
     const {
         register,
@@ -21,17 +23,45 @@ const OrganizerProfile = () => {
         setValue
     } = useForm();
 
-    // Initialize form with user data
+    // Fetch complete profile data from backend
     useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                setFetchingProfile(true);
+                const response = await authAPI.getProfile();
+                const profile = response.data;
+                setProfileData(profile);
+                
+                // Set form values with backend data
+                setValue('displayName', profile.displayName || '');
+                setValue('email', profile.email || '');
+                setValue('phone', profile.phone || '');
+                setValue('organization', profile.organization || '');
+                setValue('specialization', profile.specialization || '');
+                setValue('experience', profile.experience || '');
+                setValue('location', profile.location || '');
+                setValue('bio', profile.bio || '');
+            } catch (error) {
+                console.error('Error fetching profile:', error);
+                // Fallback to user data from auth context
+                if (user) {
+                    setProfileData(user);
+                    setValue('displayName', user.displayName || '');
+                    setValue('email', user.email || '');
+                    setValue('phone', user.phone || '');
+                    setValue('organization', user.organization || '');
+                    setValue('specialization', user.specialization || '');
+                    setValue('experience', user.experience || '');
+                    setValue('location', user.location || '');
+                    setValue('bio', user.bio || '');
+                }
+            } finally {
+                setFetchingProfile(false);
+            }
+        };
+
         if (user) {
-            setValue('displayName', user.displayName || '');
-            setValue('email', user.email || '');
-            setValue('phone', user.phone || '');
-            setValue('organization', user.organization || '');
-            setValue('specialization', user.specialization || '');
-            setValue('experience', user.experience || '');
-            setValue('location', user.location || '');
-            setValue('bio', user.bio || '');
+            fetchProfile();
         }
     }, [user, setValue]);
 
@@ -63,29 +93,39 @@ const OrganizerProfile = () => {
 
             if (!result.isConfirmed) return;
 
-            // Here you would make an API call to update the profile
-            // await updateProfile(data);
+            // Make API call to update profile
+            const response = await authAPI.updateProfile(data);
+            
+            if (response.data) {
+                // Update local state with new data
+                setProfileData(response.data);
+                
+                // Update user context if setUser is available
+                if (setUser) {
+                    setUser(response.data);
+                }
 
-            // Show success message
-            await Swal.fire({
-                title: 'Profile Updated! 🎉',
-                html: `
-                    <div class="text-center">
-                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
-                            <p class="text-green-700">✅ Your profile has been successfully updated!</p>
-                            <p class="text-green-600 text-sm mt-2">All changes have been saved to your account.</p>
+                // Show success message
+                await Swal.fire({
+                    title: 'Profile Updated! 🎉',
+                    html: `
+                        <div class="text-center">
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                <p class="text-green-700">✅ Your profile has been successfully updated!</p>
+                                <p class="text-green-600 text-sm mt-2">All changes have been saved to your account.</p>
+                            </div>
                         </div>
-                    </div>
-                `,
-                icon: 'success',
-                confirmButtonColor: '#10b981',
-                confirmButtonText: '🎯 Perfect!',
-                timer: 3000,
-                timerProgressBar: true
-            });
+                    `,
+                    icon: 'success',
+                    confirmButtonColor: '#10b981',
+                    confirmButtonText: '🎯 Perfect!',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
 
-            toast.success('Profile updated successfully!');
-            setEditMode(false);
+                toast.success('Profile updated successfully!');
+                setEditMode(false);
+            }
 
         } catch (error) {
             console.error('Error updating profile:', error);
@@ -96,7 +136,7 @@ const OrganizerProfile = () => {
                     <div class="text-center">
                         <div class="bg-red-50 border border-red-200 rounded-lg p-4">
                             <p class="text-red-700">❌ Failed to update profile</p>
-                            <p class="text-red-600 text-sm mt-2">Please try again or contact support.</p>
+                            <p class="text-red-600 text-sm mt-2">${error.response?.data?.error || 'Please try again or contact support.'}</p>
                         </div>
                     </div>
                 `,
@@ -118,10 +158,10 @@ const OrganizerProfile = () => {
         }
     };
 
-    if (!user) {
+    if (fetchingProfile || !profileData) {
         return (
             <div className="flex justify-center items-center h-64">
-                <LoadingSpinner />
+                <LoadingSpinner text="Loading profile..." />
             </div>
         );
     }
@@ -133,23 +173,23 @@ const OrganizerProfile = () => {
                 <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                         <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center">
-                            {user.photoURL ? (
+                            {profileData.photoURL ? (
                                 <img 
-                                    src={user.photoURL} 
-                                    alt={user.displayName} 
+                                    src={profileData.photoURL} 
+                                    alt={profileData.displayName} 
                                     className="w-20 h-20 rounded-full object-cover"
                                 />
                             ) : (
                                 <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center">
                                     <span className="text-2xl font-bold text-blue-600">
-                                        {user.displayName?.charAt(0)?.toUpperCase() || 'O'}
+                                        {profileData.displayName?.charAt(0)?.toUpperCase() || 'O'}
                                     </span>
                                 </div>
                             )}
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold">{user.displayName || 'Organizer'}</h1>
-                            <p className="text-blue-100">{user.email}</p>
+                            <h1 className="text-2xl font-bold">{profileData.displayName || 'Organizer'}</h1>
+                            <p className="text-blue-100">{profileData.email}</p>
                             <p className="text-blue-200 text-sm">Medical Camp Organizer</p>
                         </div>
                     </div>
@@ -205,6 +245,8 @@ const OrganizerProfile = () => {
                                 <input
                                     type="email"
                                     {...register('email', {
+                                        disabled: true, 
+                                        value: profileData.email || '',
                                         required: 'Email is required',
                                         pattern: {
                                             value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
@@ -347,34 +389,34 @@ const OrganizerProfile = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">📧 Email</h3>
-                                <p className="text-gray-900">{user.email || 'Not provided'}</p>
+                                <p className="text-gray-900">{profileData.email || 'Not provided'}</p>
                             </div>
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">📱 Phone</h3>
-                                <p className="text-gray-900">{user.phone || 'Not provided'}</p>
+                                <p className="text-gray-900">{profileData.phone || 'Not provided'}</p>
                             </div>
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">🏢 Organization</h3>
-                                <p className="text-gray-900">{user.organization || 'Not provided'}</p>
+                                <p className="text-gray-900">{profileData.organization || 'Not provided'}</p>
                             </div>
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">🎯 Specialization</h3>
-                                <p className="text-gray-900">{user.specialization || 'Not specified'}</p>
+                                <p className="text-gray-900">{profileData.specialization || 'Not specified'}</p>
                             </div>
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">⏱️ Experience</h3>
-                                <p className="text-gray-900">{user.experience || 'Not specified'}</p>
+                                <p className="text-gray-900">{profileData.experience || 'Not specified'}</p>
                             </div>
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">📍 Location</h3>
-                                <p className="text-gray-900">{user.location || 'Not provided'}</p>
+                                <p className="text-gray-900">{profileData.location || 'Not provided'}</p>
                             </div>
                         </div>
                         
-                        {user.bio && (
+                        {profileData.bio && (
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h3 className="text-sm font-medium text-gray-500 mb-2">📝 Bio</h3>
-                                <p className="text-gray-900">{user.bio}</p>
+                                <p className="text-gray-900">{profileData.bio}</p>
                             </div>
                         )}
                     </div>

@@ -1,72 +1,153 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import useAuth from '../hooks/useAuth';
+import useAxiosSecure from '../hooks/useAxiosSecure';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { toast } from 'react-hot-toast';
+import { format } from 'date-fns';
 import { 
   FaUsers, 
   FaCampground,
   FaCalendarCheck, 
   FaDollarSign,
   FaChartLine,
+  
   FaUserMd,
   FaMapMarkerAlt,
   FaPlus,
   FaEdit,
   FaUser,
-  FaHistory
+  FaHistory,
+  FaSync
 } from 'react-icons/fa';
 
 const DashboardPage = () => {
     const { user, loading } = useAuth();
+    const axiosSecure = useAxiosSecure();
     const [dashboardData, setDashboardData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [lastUpdated, setLastUpdated] = useState(new Date());
 
     // Get user role
     const userRole = user?.role || (user?.displayName === "Organizer" ? "organizer" : "participant");
 
-    // Mock data - replace with actual API calls
-    useEffect(() => {
-        const fetchDashboardData = async () => {
-            try {
-                // Simulate API call
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                
-                if (userRole === 'organizer') {
-                    setDashboardData({
-                        totalCamps: 12,
-                        activeCamps: 8,
-                        totalParticipants: 245,
-                        totalRevenue: 15420,
-                        recentCamps: [
-                            { id: 1, name: 'Health Checkup Camp', date: '2025-01-15', participants: 45 },
-                            { id: 2, name: 'Vaccination Drive', date: '2025-01-10', participants: 78 },
-                            { id: 3, name: 'Eye Care Camp', date: '2025-01-05', participants: 32 }
-                        ]
-                    });
-                } else {
-                    setDashboardData({
-                        registeredCamps: 5,
-                        completedCamps: 3,
-                        upcomingCamps: 2,
-                        totalSpent: 450,
-                        recentActivity: [
-                            { id: 1, action: 'Registered for Health Checkup Camp', date: '2025-01-12' },
-                            { id: 2, action: 'Completed Vaccination Drive', date: '2025-01-08' },
-                            { id: 3, action: 'Payment for Eye Care Camp', date: '2025-01-03' }
-                        ]
-                    });
-                }
-            } catch (error) {
-                console.error('Error fetching dashboard data:', error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
+    // Fetch real-time dashboard data
+    const fetchDashboardData = async () => {
+        try {
+            setIsLoading(true);
+            
+            if (userRole === 'organizer') {
+                // Fetch organizer data
+                const [campsResponse, registrationsResponse] = await Promise.all([
+                    axiosSecure.get('/camps'),
+                    axiosSecure.get('/registrations/organizer')
+                ]);
 
-        if (user) {
-            fetchDashboardData();
+                const camps = campsResponse.data || [];
+                const registrations = registrationsResponse.data || [];
+
+                // Calculate analytics for organizer
+                const totalCamps = camps.length || 0;
+                const activeCamps = camps.filter(camp => new Date(camp.dateTime) > new Date()).length || 0;
+                const totalParticipants = registrations.length || 0;
+                const totalRevenue = registrations
+                    .filter(reg => reg.paymentStatus === 'paid')
+                    .reduce((sum, reg) => sum + (reg.amountPaid || 0), 0);
+
+                // Get recent camps (sorted by creation date)
+                const recentCamps = camps
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                    .slice(0, 5)
+                    .map(camp => ({
+                        id: camp._id,
+                        name: camp.campName,
+                        date: format(new Date(camp.dateTime), 'MMM dd, yyyy'),
+                        participants: camp.participantCount || 0,
+                        status: new Date(camp.dateTime) > new Date() ? 'Upcoming' : 'Completed',
+                        fees: camp.campFees || 0
+                    }));
+
+                setDashboardData({
+                    totalCamps,
+                    activeCamps,
+                    totalParticipants,
+                    totalRevenue,
+                    recentCamps
+                });
+
+            } else {
+                // Fetch participant data
+                const registrationsResponse = await axiosSecure.get('/registrations/participant');
+
+                const registrations = registrationsResponse.data || [];
+
+                const registeredCamps = registrations.length || 0;
+                const completedCamps = registrations.filter(reg => 
+                    new Date(reg.campDateTime) < new Date() && reg.status === 'confirmed'
+                ).length || 0;
+                const upcomingCamps = registrations.filter(reg => 
+                    new Date(reg.campDateTime) > new Date() && reg.status === 'confirmed'
+                ).length || 0;
+                const totalSpent = registrations
+                    .filter(reg => reg.paymentStatus === 'paid')
+                    .reduce((sum, reg) => sum + (reg.campFees || 0), 0);
+
+                // Get recent activity
+                const recentActivity = registrations
+                    .sort((a, b) => new Date(b.registrationDate) - new Date(a.registrationDate))
+                    .slice(0, 5)
+                    .map(reg => ({
+                        id: reg._id,
+                        action: `Registered for ${reg.campName}`,
+                        date: format(new Date(reg.registrationDate), 'MMM dd, yyyy'),
+                        status: reg.status
+                    }));
+
+                setDashboardData({
+                    registeredCamps,
+                    completedCamps,
+                    upcomingCamps,
+                    totalSpent,
+                    recentActivity
+                });
+            }
+
+            setLastUpdated(new Date());
+            
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+            toast.error('Failed to load dashboard data');
+        } finally {
+            setIsLoading(false);
         }
+    };
+
+    // Set up real-time updates
+    useEffect(() => {
+        if (user) {
+            // Initial fetch
+            fetchDashboardData();
+            
+            // Set up auto-refresh every 30 seconds
+            const interval = setInterval(() => {
+                fetchDashboardData();
+            }, 30000);
+            
+            // Cleanup on unmount
+            return () => {
+                if (interval) {
+                    clearInterval(interval);
+                }
+            };
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, userRole]);
+
+    // Manual refresh function
+    const handleRefresh = () => {
+        fetchDashboardData();
+        toast.success('Dashboard data refreshed!');
+    };
 
     if (loading || isLoading) {
         return <LoadingSpinner />;
@@ -75,72 +156,132 @@ const DashboardPage = () => {
     if (userRole === 'organizer') {
         return (
             <div className="space-y-6">
-                {/* Welcome Section */}
+                {/* Welcome Section with Real-time Indicator */}
                 <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-6 rounded-lg">
-                    <h1 className="text-3xl font-bold mb-2">Welcome back, {user?.displayName || 'Organizer'}!</h1>
-                    <p className="text-blue-100">Manage your medical camps and track performance</p>
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <h1 className="text-3xl font-bold mb-2">Welcome back, {user?.displayName || 'Organizer'}!</h1>
+                            <p className="text-blue-100">Manage your medical camps and track performance</p>
+                        </div>
+                        <div className="text-right">
+                            <button
+                                onClick={handleRefresh}
+                                className="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                                disabled={isLoading}
+                            >
+                                <FaSync className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+                                Refresh
+                            </button>
+                            <p className="text-blue-200 text-sm mt-1">
+                                Last updated: {format(lastUpdated, 'HH:mm:ss')}
+                            </p>
+                            <div className="flex items-center gap-2 text-blue-200 text-xs mt-1">
+                                <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                                Auto-refresh: 30s
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Statistics Cards */}
+                {/* Real-time Statistics Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <StatCard 
                         icon={<FaCampground className="text-blue-500" />}
                         title="Total Camps"
                         value={dashboardData?.totalCamps || 0}
                         subtitle="Organized camps"
+                        isLoading={isLoading}
                     />
                     <StatCard 
                         icon={<FaCalendarCheck className="text-green-500" />}
                         title="Active Camps"
                         value={dashboardData?.activeCamps || 0}
                         subtitle="Currently running"
+                        isLoading={isLoading}
                     />
                     <StatCard 
                         icon={<FaUsers className="text-purple-500" />}
                         title="Total Participants"
                         value={dashboardData?.totalParticipants || 0}
                         subtitle="Registered users"
+                        isLoading={isLoading}
                     />
                     <StatCard 
                         icon={<FaDollarSign className="text-yellow-500" />}
                         title="Revenue"
                         value={`$${dashboardData?.totalRevenue || 0}`}
                         subtitle="Total earnings"
+                        isLoading={isLoading}
                     />
                 </div>
 
-                {/* Recent Camps Table */}
-                <div className=" p-6 rounded-lg shadow">
-                    <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                        <FaChartLine className="text-blue-500" />
-                        Recent Camps
-                    </h2>
-                    <div className="overflow-x-auto">
-                        <table className="w-full table-auto">
-                            <thead>
-                                <tr className="bg-gray-50">
-                                    <th className="px-4 py-2 text-left">Camp Name</th>
-                                    <th className="px-4 py-2 text-left">Date</th>
-                                    <th className="px-4 py-2 text-left">Participants</th>
-                                    <th className="px-4 py-2 text-left">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {dashboardData?.recentCamps?.map((camp) => (
-                                    <tr key={camp.id} className="border-b hover:bg-gray-50">
-                                        <td className="px-4 py-2 font-medium">{camp.name}</td>
-                                        <td className="px-4 py-2">{camp.date}</td>
-                                        <td className="px-4 py-2">{camp.participants}</td>
-                                        <td className="px-4 py-2">
-                                            <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                                                Active
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                {/* Real-time Recent Camps Table */}
+                <div className="bg-white p-6 rounded-lg shadow">
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-xl font-semibold flex items-center gap-2">
+                            <FaChartLine className="text-blue-500" />
+                            <span className='text-gray-700'>Recent Camps</span>
+                            <span className="text-sm text-gray-500">({dashboardData?.recentCamps?.length || 0})</span>
+                        </h2>
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                            Live Data
+                        </div>
                     </div>
+                    
+                    {isLoading ? (
+                        <div className="flex justify-center py-8">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full table-auto">
+                                <thead>
+                                    <tr className="bg-gray-50">
+                                        <th className="px-4 py-2 text-left text-gray-600">Camp Name</th>
+                                        <th className="px-4 py-2 text-left text-gray-600">Date</th>
+                                        <th className="px-4 py-2 text-left text-gray-600">Participants</th>
+                                        <th className="px-4 py-2 text-left text-gray-600">Fees</th>
+                                        <th className="px-4 py-2 text-left text-gray-600">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {dashboardData?.recentCamps?.length > 0 ? (
+                                        dashboardData.recentCamps.map((camp) => (
+                                            <tr key={camp.id} className="border-b  hover:bg-gray-50">
+                                                <td className="px-4 py-2 text-gray-600 font-medium">{camp.name}</td>
+                                                <td className="px-4 text-gray-400 py-2">{camp.date}</td>
+                                                <td className="px-4 py-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <FaUsers className="w-3 h-3 text-gray-400" />
+                                                        {camp.participants}
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-2 font-semibold text-green-600">
+                                                    ${camp.fees}
+                                                </td>
+                                                <td className="px-4 py-2">
+                                                    <span className={`px-2 py-1 rounded-full text-sm ${
+                                                        camp.status === 'Upcoming' 
+                                                            ? 'bg-blue-100 text-blue-800' 
+                                                            : 'bg-green-100 text-green-800'
+                                                    }`}>
+                                                        {camp.status}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan="5" className="px-4 py-8 text-center text-gray-500">
+                                                No camps found. <Link to="/dashboard/organizer/add-camp" className="text-blue-500 hover:underline">Create your first camp</Link>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
 
                 {/* Quick Actions */}
@@ -174,54 +315,105 @@ const DashboardPage = () => {
     // Participant Dashboard
     return (
         <div className="space-y-6">
-            {/* Welcome Section */}
+            {/* Welcome Section with Real-time Indicator */}
             <div className="bg-gradient-to-r from-green-500 to-blue-600 text-white p-6 rounded-lg">
-                <h1 className="text-3xl font-bold mb-2">Welcome, {user?.displayName || 'Participant'}!</h1>
-                <p className="text-green-100">Track your health camp journey</p>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h1 className="text-3xl font-bold mb-2">Welcome, {user?.displayName || 'Participant'}!</h1>
+                        <p className="text-green-100">Track your health camp journey</p>
+                    </div>
+                    <div className="text-right">
+                        <button
+                            onClick={handleRefresh}
+                            className="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                            disabled={isLoading}
+                        >
+                            <FaSync className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+                            Refresh
+                        </button>
+                        <p className="text-green-200 text-sm mt-1">
+                            Last updated: {format(lastUpdated, 'HH:mm:ss')}
+                        </p>
+                        <div className="flex items-center gap-2 text-green-200 text-xs mt-1">
+                            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                            Auto-refresh: 30s
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            {/* Statistics Cards */}
+            {/* Real-time Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatCard 
                     icon={<FaCalendarCheck className="text-blue-500" />}
                     title="Registered Camps"
                     value={dashboardData?.registeredCamps || 0}
                     subtitle="Total registrations"
+                    isLoading={isLoading}
                 />
                 <StatCard 
                     icon={<FaUserMd className="text-green-500" />}
                     title="Completed"
                     value={dashboardData?.completedCamps || 0}
                     subtitle="Camps attended"
+                    isLoading={isLoading}
                 />
                 <StatCard 
                     icon={<FaMapMarkerAlt className="text-purple-500" />}
                     title="Upcoming"
                     value={dashboardData?.upcomingCamps || 0}
                     subtitle="Future camps"
+                    isLoading={isLoading}
                 />
                 <StatCard 
                     icon={<FaDollarSign className="text-yellow-500" />}
                     title="Total Spent"
                     value={`$${dashboardData?.totalSpent || 0}`}
                     subtitle="Camp fees paid"
+                    isLoading={isLoading}
                 />
             </div>
 
-            {/* Recent Activity */}
-            <div className=" p-6 rounded-lg shadow">
-                <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <FaChartLine className="text-green-500" />
-                    Recent Activity
-                </h2>
-                <div className="space-y-3">
-                    {dashboardData?.recentActivity?.map((activity) => (
-                        <div key={activity.id} className="flex items-center justify-between p-3  rounded-md border">
-                            <span className="font-medium">{activity.action}</span>
-                            <span className="text-gray-500 text-sm">{activity.date}</span>
-                        </div>
-                    ))}
+            {/* Real-time Recent Activity */}
+            <div className="bg-white p-6 rounded-lg shadow">
+                <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-xl font-semibold flex items-center gap-2">
+                        <FaChartLine className="text-green-500" />
+                        Recent Activity
+                        <span className="text-sm text-gray-500">({dashboardData?.recentActivity?.length || 0})</span>
+                    </h2>
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                        <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        Live Data
+                    </div>
                 </div>
+                
+                {isLoading ? (
+                    <div className="flex justify-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        {dashboardData?.recentActivity?.length > 0 ? (
+                            dashboardData.recentActivity.map((activity) => (
+                                <div key={activity.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-md border hover:bg-gray-100 transition-colors">
+                                    <div className="flex items-center gap-3">
+                                        <div className={`w-2 h-2 rounded-full ${
+                                            activity.status === 'confirmed' ? 'bg-green-500' : 
+                                            activity.status === 'pending' ? 'bg-yellow-500' : 'bg-gray-500'
+                                        }`}></div>
+                                        <span className="font-medium">{activity.action}</span>
+                                    </div>
+                                    <span className="text-gray-500 text-sm">{activity.date}</span>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="text-center py-8 text-gray-500">
+                                No recent activity. <Link to="/availablecamp" className="text-green-500 hover:underline">Browse available camps</Link>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* Quick Actions */}
@@ -253,16 +445,26 @@ const DashboardPage = () => {
 };
 
 // Utility Components
-const StatCard = ({ icon, title, value, subtitle }) => (
-    <div className="bg-green-200 p-6 rounded-lg shadow hover:shadow-md transition-shadow">
+const StatCard = ({ icon, title, value, subtitle, isLoading }) => (
+    <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow border-l-4 border-blue-500">
         <div className="flex items-center justify-between">
-            <div>
+            <div className="flex-1">
                 <p className="text-gray-500 text-sm font-medium">{title}</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+                {isLoading ? (
+                    <div className="mt-1 bg-gray-200 h-8 w-20 rounded animate-pulse"></div>
+                ) : (
+                    <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+                )}
                 <p className="text-gray-400 text-xs mt-1">{subtitle}</p>
             </div>
-            <div className="text-3xl">{icon}</div>
+            <div className="text-3xl opacity-80">{icon}</div>
         </div>
+        {!isLoading && (
+            <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                Real-time data
+            </div>
+        )}
     </div>
 );
 
