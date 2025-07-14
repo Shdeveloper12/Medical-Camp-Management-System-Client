@@ -379,7 +379,7 @@ const DashboardPage = () => {
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-xl font-semibold flex items-center gap-2">
                         <FaChartLine className="text-green-500" />
-                        Recent Activity
+                        <span className="text-gray-600">Recent Activity</span>
                         <span className="text-sm text-gray-500">({dashboardData?.recentActivity?.length || 0})</span>
                     </h2>
                     <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -402,7 +402,7 @@ const DashboardPage = () => {
                                             activity.status === 'confirmed' ? 'bg-green-500' : 
                                             activity.status === 'pending' ? 'bg-yellow-500' : 'bg-gray-500'
                                         }`}></div>
-                                        <span className="font-medium">{activity.action}</span>
+                                        <span className="font-medium text-gray-600">{activity.action}</span>
                                     </div>
                                     <span className="text-gray-500 text-sm">{activity.date}</span>
                                 </div>
