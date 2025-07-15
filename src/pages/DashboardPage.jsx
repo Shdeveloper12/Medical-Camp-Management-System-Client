@@ -90,7 +90,8 @@ const DashboardPage = () => {
                 ).length || 0;
                 const totalSpent = registrations
                     .filter(reg => reg.paymentStatus === 'paid')
-                    .reduce((sum, reg) => sum + (reg.campFees || 0), 0);
+                    .reduce((sum, reg) => sum + (reg.
+amountPaid || 0), 0);
 
                 // Get recent activity
                 const recentActivity = registrations

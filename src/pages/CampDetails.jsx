@@ -31,6 +31,8 @@ const CampDetails = () => {
     const [showRegistrationModal, setShowRegistrationModal] = useState(false);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [paymentLoading, setPaymentLoading] = useState(false);
+    const [isAlreadyRegistered, setIsAlreadyRegistered] = useState(false);
+    const [checkingRegistration, setCheckingRegistration] = useState(false);
     const [registrationData, setRegistrationData] = useState({
         name: user?.displayName || '',
         email: user?.email || '',
@@ -51,6 +53,11 @@ const CampDetails = () => {
                 
                 if (response.data) {
                     setCamp(response.data);
+                    
+                    // Check if user is already registered for this camp
+                    if (user && !isOrganizer) {
+                        await checkUserRegistration();
+                    }
                 } else {
                     throw new Error('Camp not found');
                 }
@@ -66,7 +73,34 @@ const CampDetails = () => {
         if (id) {
             fetchCampDetails();
         }
-    }, [id]);
+    }, [id, user, isOrganizer]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Check if user is already registered for this camp
+    const checkUserRegistration = async () => {
+        if (!user || isOrganizer) return;
+        
+        try {
+            setCheckingRegistration(true);
+            // Check user's registration status for this specific camp
+            const response = await fetch(`http://localhost:5000/api/registrations/check/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('access-token')}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                setIsAlreadyRegistered(data.isRegistered || false);
+            }
+        } catch (error) {
+            console.error('Error checking registration status:', error);
+            // Don't show error to user for this check
+        } finally {
+            setCheckingRegistration(false);
+        }
+    };
 
     const handleRegistration = async () => {
         if (!user) {
@@ -92,6 +126,33 @@ const CampDetails = () => {
                 confirmButtonColor: '#f59e0b',
                 confirmButtonText: 'Understood',
                 allowOutsideClick: false
+            });
+            return;
+        }
+
+        // Check if user is already registered
+        if (isAlreadyRegistered) {
+            await Swal.fire({
+                title: 'Already Registered!',
+                html: `
+                    <div class="text-center">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <p class="text-blue-700 mb-2">✅ <strong>You are already registered for this camp</strong></p>
+                            <p class="text-blue-600 text-sm">You cannot register for the same camp multiple times.</p>
+                            <p class="text-blue-600 text-sm mt-2">Check your dashboard to view your registration details.</p>
+                        </div>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#3b82f6',
+                confirmButtonText: 'Go to Dashboard',
+                showCancelButton: true,
+                cancelButtonText: 'Stay Here',
+                cancelButtonColor: '#6b7280'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    navigate('/dashboard');
+                }
             });
             return;
         }
@@ -190,6 +251,10 @@ const CampDetails = () => {
                 });
 
                 setShowRegistrationModal(false);
+                
+                // Update registration status
+                setIsAlreadyRegistered(true);
+                
                 const updatedCamp = await getCampById(id);
                 setCamp(updatedCamp.data);
             } else {
@@ -304,6 +369,9 @@ const CampDetails = () => {
                 // Close modals
                 setShowPaymentModal(false);
                 setShowRegistrationModal(false);
+                
+                // Update registration status
+                setIsAlreadyRegistered(true);
                 
                 // Refresh camp data to show updated participant count
                 const updatedCamp = await getCampById(id);
@@ -558,15 +626,19 @@ const CampDetails = () => {
                             {/* Registration Button */}
                             <Button
                                 onClick={() => setShowRegistrationModal(true)}
-                                disabled={isRegistrationFull || isOrganizer}
-                                variant={isRegistrationFull || isOrganizer ? "secondary" : "primary"}
+                                disabled={isRegistrationFull || isOrganizer || isAlreadyRegistered || checkingRegistration}
+                                variant={isRegistrationFull || isOrganizer || isAlreadyRegistered ? "secondary" : "primary"}
                                 fullWidth
                                 size="lg"
                             >
-                                {isRegistrationFull 
+                                {checkingRegistration 
+                                    ? 'Checking Registration...'
+                                    : isRegistrationFull 
                                     ? 'Registration Full' 
                                     : isOrganizer 
                                     ? 'Organizers Cannot Register'
+                                    : isAlreadyRegistered
+                                    ? 'Already Registered'
                                     : 'Register Now'
                                 }
                             </Button>
@@ -595,6 +667,28 @@ const CampDetails = () => {
                                             <p className="text-xs text-yellow-700 mt-1">
                                                 As an organizer, you cannot register for camps. Only participants can register.
                                             </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {user && isAlreadyRegistered && (
+                                <div className="bg-blue-50 border border-blue-200 rounded-md p-3 mt-3">
+                                    <div className="flex items-start">
+                                        <svg className="w-5 h-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
+                                        <div>
+                                            <p className="text-sm font-medium text-blue-800">Already Registered</p>
+                                            <p className="text-xs text-blue-700 mt-1">
+                                                You are already registered for this camp. Check your dashboard for details.
+                                            </p>
+                                            <button
+                                                onClick={() => navigate('/dashboard')}
+                                                className="text-xs text-blue-600 hover:text-blue-800 underline mt-1"
+                                            >
+                                                View in Dashboard →
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
