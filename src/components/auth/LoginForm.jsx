@@ -27,7 +27,7 @@ const LoginForm = () => {
           showConfirmButton: false,
           timer: 1500,
         });
-        navigate(location?.state || "/availablecamp");
+        navigate("/availablecamp");
       })
       .catch((error) => {
         setLoading(false);
@@ -62,7 +62,7 @@ const LoginForm = () => {
           showConfirmButton: false,
           timer: 1500,
         });
-        navigate(location?.state || "/availablecamp");
+        navigate("/availablecamp");
       })
       .catch((error) => {
         Swal.fire({
