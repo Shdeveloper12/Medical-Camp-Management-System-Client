@@ -1,4 +1,4 @@
----------------------------------------------------------- <h2>Medical Camp Management System (MCMS)</h2> ------------------------------------------------------------------------
+ <h2 class="text-centre">Medical Camp Management System (MCMS)</h2>
 
 Organizer Username: shafayets@gmail.com
 
