@@ -34,7 +34,7 @@ const CustomSection = () => {
         {
             title: "Early Detection Saves Lives",
             description: "Our eye examination camps have helped detect over 500 cases of glaucoma early, preventing vision loss in hundreds of participants.",
-            image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=300"
+            image: "https://media.istockphoto.com/id/1445531404/photo/world-blood-donation-donor-day-and-save-life.jpg?s=612x612&w=0&k=20&c=BWWNmtNDQgd4kYClYJAEf9sH3W5gxeC46zUz0c9vfpg="
         },
         {
             title: "Community Health Transformation",
@@ -63,7 +63,7 @@ const CustomSection = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
                     <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
                         <FaHeartbeat className="text-4xl text-red-500 mb-4" />
-                        <h3 className="text-xl font-semibold mb-3">Expert Healthcare</h3>
+                        <h3 className="text-xl font-semibold text-gray-700 mb-3">Expert Healthcare</h3>
                         <p className="text-gray-600">
                             Certified medical professionals providing top-quality healthcare services with years of experience
                         </p>
@@ -71,7 +71,7 @@ const CustomSection = () => {
 
                     <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
                         <FaHandsHelping className="text-4xl text-blue-500 mb-4" />
-                        <h3 className="text-xl font-semibold mb-3">Affordable Care</h3>
+                        <h3 className="text-xl font-semibold text-gray-700 mb-3">Affordable Care</h3>
                         <p className="text-gray-600">
                             Quality healthcare at affordable prices, with many free camps to ensure everyone has access to medical care
                         </p>
@@ -79,7 +79,7 @@ const CustomSection = () => {
 
                     <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
                         <FaCalendarCheck className="text-4xl text-green-500 mb-4" />
-                        <h3 className="text-xl font-semibold mb-3">Regular Screenings</h3>
+                        <h3 className="text-xl font-semibold text-gray-700 mb-3">Regular Screenings</h3>
                         <p className="text-gray-600">
                             Regular health camps for preventive care and early detection of health issues in your community
                         </p>

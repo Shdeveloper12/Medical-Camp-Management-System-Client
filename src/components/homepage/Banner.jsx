@@ -10,15 +10,15 @@ const Banner = () => {
     <Carousel infiniteLoop={true} autoPlay={true} showThumbs={false}>
       <div>
         <img className="h-120 object-cover" src={img1} />
-        <button className="legend font-bold text-2xl">Join Camp</button>
+        
       </div>
       <div>
         <img className="h-120 object-cover" src={img2} />
-        <button className="legend font-bold text-2xl">Available Camp</button>
+        
       </div>
       <div>
         <img className="h-120 object-cover " src={img3} />
-        <button className=" legend font-bold text-2xl">Our Succes</button>
+        
       </div>
     </Carousel>
   );

@@ -24,7 +24,7 @@ const FeedbackRatings = () => {
                 {
                     _id: '1',
                     participantName: 'Sarah Johnson',
-                    participantImage: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100',
+                    participantImage: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0zy_z4ttQBv8FbBFJbbFtaVbg8T-cBTM9Xw&s',
                     campName: 'Heart Health Checkup Camp',
                     rating: 5,
                     feedback: 'Excellent service! The doctors were very professional and thorough. The heart screening was comprehensive and I received detailed reports. Highly recommend this camp.',
