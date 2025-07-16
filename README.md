@@ -1,4 +1,4 @@
- <h2 class="text-centre">Medical Camp Management System (MCMS)</h2>
+ <h1 class="text-centre">Medical Camp Management System (MCMS)</h1>
 
 Organizer Username: shafayets@gmail.com
 
@@ -6,7 +6,7 @@ Organizer Password: Shafayet@
 
 Live Site URL: [Your Live Site URL]
 
-# Features of the Medical Camp Management System (MCMS):
+## Features of the Medical Camp Management System (MCMS):
 
 ## Comprehensive Homepage: Features a dynamic banner with success stories, a section for popular medical camps (up to 6), and clear navigation with user profile dropdown for logged-in users.
 
