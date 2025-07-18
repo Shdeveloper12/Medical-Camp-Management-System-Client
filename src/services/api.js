@@ -1,7 +1,9 @@
 import axios from 'axios';
 
-// Base API configuration
+// Base API configuration with fallback
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+console.log('API Base URL:', API_BASE_URL); // Debug log
 
 // Create axios instance
 const api = axios.create({
@@ -9,6 +11,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000, // Add timeout
 });
 
 // Request interceptor to add auth token
@@ -18,22 +21,34 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    console.log('API Request:', config.method?.toUpperCase(), config.url); // Debug log
     return config;
   },
   (error) => {
+    console.error('Request Error:', error);
     return Promise.reject(error);
   }
 );
 
 // Response interceptor for error handling
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log('API Response:', response.status, response.config.url); // Debug log
+    return response;
+  },
   (error) => {
+    console.error('API Error:', error.response?.status, error.response?.data, error.config?.url);
+    
     if (error.response?.status === 401) {
       // Token expired or invalid
       localStorage.removeItem('access-token');
       window.location.href = '/login';
+    } else if (error.response?.status === 404) {
+      console.error('API Endpoint not found:', error.config?.url);
+    } else if (error.code === 'ECONNABORTED') {
+      console.error('Request timeout:', error.config?.url);
     }
+    
     return Promise.reject(error);
   }
 );

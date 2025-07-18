@@ -6,6 +6,7 @@ import useAuth from '../../../hooks/useAuth';
 import Button from '../../common/Button';
 import LoadingSpinner from '../../common/LoadingSpinner';
 import { authAPI } from '../../../services/api';
+import { Helmet } from 'react-helmet';
 
 
 const OrganizerProfile = () => {
@@ -167,6 +168,10 @@ const OrganizerProfile = () => {
     }
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Organizer Profile</title>
+        </Helmet>
         <div className="space-y-6">
             {/* Profile Header */}
             <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg shadow-md p-6 text-white">
@@ -422,7 +427,7 @@ const OrganizerProfile = () => {
                     </div>
                 )}
             </div>
-        </div>
+        </div></>
     );
 };
 

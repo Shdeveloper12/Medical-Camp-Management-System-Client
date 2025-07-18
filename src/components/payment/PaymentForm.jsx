@@ -60,7 +60,7 @@ const PaymentForm = ({
       // Create payment intent on backend
       setProcessingStep('Creating payment intent...');
       console.log('📡 Sending request to backend...');
-      const response = await fetch('http://localhost:5000/api/create-payment-intent', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/create-payment-intent`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

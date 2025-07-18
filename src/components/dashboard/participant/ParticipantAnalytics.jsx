@@ -15,6 +15,7 @@ import { format, subMonths, isAfter, isBefore } from 'date-fns';
 import useAxiosSecure from '../../../hooks/useAxiosSecure';
 import { toast } from 'react-hot-toast';
 import LoadingSpinner from '../../common/LoadingSpinner';
+import { Helmet } from 'react-helmet';
 
 const ParticipantAnalytics = () => {
     const axiosSecure = useAxiosSecure();
@@ -410,6 +411,10 @@ const BarChart = ({ data, dataKey, label, color, prefix = '', xAxisKey = 'month'
     }
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Participant Analytics</title>
+        </Helmet>
         <div className="h-full flex flex-col relative">
             {/* Y-Axis Labels */}
             <div className="absolute -left-16 top-0 h-full flex flex-col justify-between text-xs text-gray-400 py-8">
@@ -476,7 +481,7 @@ const BarChart = ({ data, dataKey, label, color, prefix = '', xAxisKey = 'month'
                     </div>
                 ))}
             </div>
-        </div>
+        </div></>
     );
 };
 

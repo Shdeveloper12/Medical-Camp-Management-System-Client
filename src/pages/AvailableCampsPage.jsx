@@ -7,6 +7,7 @@ import useAuth from '../hooks/useAuth';
 import { getAllCamps } from '../services/api';
 import toast from 'react-hot-toast';
 import CampCard from '../components/available-camps/CampCard';
+import { Helmet } from 'react-helmet';
 
 
 const AvailableCampsPage = () => {
@@ -142,6 +143,9 @@ const AvailableCampsPage = () => {
 
     return (
         <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Available Camps</title>
+        </Helmet>
             {/* Header Section */}
             <div className="bg-white py-12">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

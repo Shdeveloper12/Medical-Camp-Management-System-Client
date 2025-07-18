@@ -6,6 +6,7 @@ import { campAPI } from '../../../services/api';
 import LoadingSpinner from '../../common/LoadingSpinner';
 import Modal from '../../common/Modal';
 import Button from '../../common/Button';
+import { Helmet } from 'react-helmet';
 
 const ManageCampsTable = () => {
     const [camps, setCamps] = useState([]);
@@ -241,6 +242,10 @@ const ManageCampsTable = () => {
     }
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Manage Camps</title>
+        </Helmet>
         <div className="bg-white rounded-lg shadow-md p-6">
             <div className="flex justify-between items-center mb-6">
                 <div>
@@ -684,7 +689,7 @@ const ManageCampsTable = () => {
                         </div>
                     </form>
                 </Modal>
-            </div>
+            </div></>
         );
     };
 

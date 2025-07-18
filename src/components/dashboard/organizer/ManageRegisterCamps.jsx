@@ -6,6 +6,7 @@ import Modal from '../../common/Modal';
 import { registrationAPI } from '../../../services/api';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
+import { Helmet } from 'react-helmet';
 
 const ManageRegisterCamps = () => {
     const [registrations, setRegistrations] = useState([]);
@@ -232,6 +233,10 @@ const ManageRegisterCamps = () => {
     }
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Manage Registrations</title>
+        </Helmet>
         <div className="space-y-6">
             {/* Real-time Analytics Dashboard */}
             <div className="bg-white rounded-lg shadow-md p-6">
@@ -352,7 +357,7 @@ const ManageRegisterCamps = () => {
                             placeholder="Search by name, email, or camp..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                     </div>
 
@@ -364,7 +369,7 @@ const ManageRegisterCamps = () => {
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
                             <option value="all">All Status</option>
                             <option value="pending">Pending</option>
@@ -382,7 +387,7 @@ const ManageRegisterCamps = () => {
                         <select
                             value={filterPaymentStatus}
                             onChange={(e) => setFilterPaymentStatus(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
                             <option value="all">All Payments</option>
                             <option value="paid">Paid</option>
@@ -399,7 +404,7 @@ const ManageRegisterCamps = () => {
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
@@ -714,6 +719,7 @@ const ManageRegisterCamps = () => {
                 )}
             </Modal>
         </div>
+        </>
     );
 };
 

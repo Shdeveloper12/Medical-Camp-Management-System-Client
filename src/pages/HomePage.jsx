@@ -6,12 +6,15 @@ import CustomSection from '../components/homepage/CustomSection';
 
 const HomePage = () => {
     return (
+        
+        
         <div>
             <Banner />
             <PopularCamps />
             <FeedbackRatings />
             <CustomSection />
         </div>
+      
     );
 };
 

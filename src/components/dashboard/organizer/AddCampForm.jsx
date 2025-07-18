@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+
 import Swal from 'sweetalert2';
 import { campAPI } from '../../../services/api';
 import Button from '../../common/Button';
+import { Helmet } from 'react-helmet';
 
 const AddCampForm = ({ onCampAdded }) => {
     const [loading, setLoading] = useState(false);
@@ -131,6 +133,10 @@ const AddCampForm = ({ onCampAdded }) => {
     };
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Add Camp</title>
+        </Helmet>
         <div className=" rounded-lg shadow-md p-6">
             <div className="mb-6">
                 <h2 className="text-2xl font-bold  mb-2">Add New Medical Camp</h2>
@@ -366,6 +372,7 @@ const AddCampForm = ({ onCampAdded }) => {
                 </div>
             </form>
         </div>
+        </>
     );
 };
 

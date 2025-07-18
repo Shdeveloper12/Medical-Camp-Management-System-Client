@@ -148,12 +148,14 @@ const router = createBrowserRouter([
   }
 ]);
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <ToastContainer position="top-center" />
-    <div className="font-open-sans">
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </div>
+
+    <StrictMode>
+      <ToastContainer position="top-center" />
+      <div className="font-open-sans">
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </div>
   </StrictMode>
+  
 );

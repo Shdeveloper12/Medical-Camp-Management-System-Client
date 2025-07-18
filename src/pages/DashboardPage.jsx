@@ -20,6 +20,7 @@ import {
   FaHistory,
   FaSync
 } from 'react-icons/fa';
+import { Helmet } from 'react-helmet';
 
 const DashboardPage = () => {
     const { user, loading } = useAuth();
@@ -156,6 +157,10 @@ amountPaid || 0), 0);
 
     if (userRole === 'organizer') {
         return (
+            <>
+            <Helmet>
+                <title className='font-open-sans'>MCMS | Dashboard</title>
+            </Helmet>
             <div className="space-y-6">
                 {/* Welcome Section with Real-time Indicator */}
                 <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-6 rounded-lg">
@@ -310,11 +315,14 @@ amountPaid || 0), 0);
                     </div>
                 </div>
             </div>
+            </>
         );
     }
 
     // Participant Dashboard
     return (
+       
+       
         <div className="space-y-6">
             {/* Welcome Section with Real-time Indicator */}
             <div className="bg-gradient-to-r from-green-500 to-blue-600 text-white p-6 rounded-lg">
@@ -442,6 +450,7 @@ amountPaid || 0), 0);
                 </div>
             </div>
         </div>
+        
     );
 };
 

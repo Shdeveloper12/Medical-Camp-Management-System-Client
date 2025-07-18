@@ -18,6 +18,7 @@ import useAxiosSecure from '../../../hooks/useAxiosSecure';
 import { toast } from 'react-hot-toast';
 import LoadingSpinner from '../../common/LoadingSpinner';
 import Button from '../../common/Button';
+import { Helmet } from 'react-helmet';
 
 const PaymentHistoryTable = () => {
     const axiosSecure = useAxiosSecure();
@@ -214,6 +215,10 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
     }
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Payment History</title>
+        </Helmet>
         <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -529,6 +534,7 @@ Status: ${payment.status === 'paid' || payment.status === 'succeeded' ? '✅ CON
                 </div>
             </div>
         </div>
+        </>
     );
 };
 

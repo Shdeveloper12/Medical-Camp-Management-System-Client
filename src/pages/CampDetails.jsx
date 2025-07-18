@@ -12,6 +12,7 @@ import { getCampById, registerForCamp } from '../services/api';
 import { STRIPE_PUBLISHABLE_KEY } from '../config/stripe';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
+import { Helmet } from 'react-helmet';
 
 // Initialize Stripe
 const stripePromise = loadStripe(STRIPE_PUBLISHABLE_KEY);
@@ -82,7 +83,7 @@ const CampDetails = () => {
         try {
             setCheckingRegistration(true);
             // Check user's registration status for this specific camp
-            const response = await fetch(`http://localhost:5000/api/registrations/check/${id}`, {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/registrations/check/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('access-token')}`,
@@ -303,7 +304,7 @@ const CampDetails = () => {
             });
             
             // Confirm payment and complete registration on backend
-            const response = await fetch('http://localhost:5000/api/confirm-payment', {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/confirm-payment`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -472,6 +473,10 @@ const CampDetails = () => {
     const isRegistrationFull = displayParticipantCount >= displayMaxParticipants;
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | {displayName}</title>
+        </Helmet>
         <div className="min-h-screen bg-gray-50 py-8">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header Image */}
@@ -889,6 +894,7 @@ const CampDetails = () => {
                 </Elements>
             </Modal>
         </div>
+        </>
     );
 };
 

@@ -7,6 +7,7 @@ import { authAPI } from '../../../services/api';
 import Button from '../../common/Button';
 import LoadingSpinner from '../../common/LoadingSpinner';
 import useAuth from '../../../hooks/useAuth';
+import { Helmet } from 'react-helmet';
 
 const ParticipantProfile = () => {
     const { user, fetchUserProfile, updateUserProfile } = useAuth();
@@ -181,6 +182,10 @@ const ParticipantProfile = () => {
     const displayData = profileData || user;
 
     return (
+        <>
+        <Helmet>
+            <title className='font-open-sans'>MCMS | Participant Profile</title>
+        </Helmet>
         <div className="space-y-6">
             {/* Profile Header */}
             <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg shadow-md p-6 text-white">
@@ -372,6 +377,7 @@ const ParticipantProfile = () => {
                 )}
             </div>
         </div>
+        </>
     );
 };
 
