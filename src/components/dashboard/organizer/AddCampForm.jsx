@@ -92,6 +92,7 @@ const AddCampForm = ({ onCampAdded }) => {
 
                 toast.success('Camp created successfully!');
                 reset();
+                navigator('/dashboard/organizer/manage-camps');
                 if (onCampAdded) {
                     onCampAdded(response.data.camp);
                 }

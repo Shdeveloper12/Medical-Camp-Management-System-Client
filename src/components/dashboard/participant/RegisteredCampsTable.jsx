@@ -246,8 +246,8 @@ Registration ID: ${camp._id || 'N/A'}
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
+                    <div className="">
+                        <table className="min-w-full horizontal divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -385,7 +385,7 @@ Registration ID: ${camp._id || 'N/A'}
             </div>
 
             {/* Summary Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-4">
                 <div className="bg-white rounded-lg shadow-md p-4 text-center">
                     <div className="text-2xl font-bold text-blue-600">
                         {registeredCamps.filter(c => getCampStatus(c.campDateTime || c.dateTime, c.paymentStatus) === 'confirmed').length}

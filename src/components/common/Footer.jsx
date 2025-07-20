@@ -4,7 +4,7 @@ import img from "../../assets/logo/logo.jpg";
 
 const Footer = () => {
   return (
-    <footer className="footer footer-horizontal footer-center bg-neutral text-neutral-content p-10 ">
+    <footer className="footer footer-horizontal footer-center bg-blue-500 text-neutral-content  ">
   <aside className="p-5">
     <img className="w-12 h-12 inline-block mr-2 rounded-full" src={img} alt="MCMS Logo" />
    

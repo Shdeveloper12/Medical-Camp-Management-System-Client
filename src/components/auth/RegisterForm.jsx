@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import useAuth from "../../hooks/useAuth";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router";
+import { Helmet } from "react-helmet";
 
 const RegisterForm = () => {
   const navigate = useNavigate();
@@ -83,6 +84,9 @@ const RegisterForm = () => {
 
   return (
     <>
+      <Helmet>
+        <title className='font-open-sans'>MCMS | Register</title>
+      </Helmet>
       <form onSubmit={handleSubmit(onSubmit)}>
         <fieldset className="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
           <legend className="text-3xl font-bold">Create An Account</legend>

@@ -11,7 +11,7 @@ import {
   FaCalendarCheck, 
   FaDollarSign,
   FaChartLine,
-  
+  FaTable,
   FaUserMd,
   FaMapMarkerAlt,
   FaPlus,
@@ -426,9 +426,9 @@ amountPaid || 0), 0);
             </div>
 
             {/* Quick Actions */}
-            <div className=" p-6 rounded-lg shadow">
+            <div className=" p-6 rounded-lg shadow ">
                 <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     <QuickActionCard 
                         icon={<FaCampground />}
                         title="Browse Camps"
@@ -446,6 +446,12 @@ amountPaid || 0), 0);
                         title="Payment History"
                         description="View payment records"
                         link="/dashboard/participant/payment-history"
+                    />
+                    <QuickActionCard 
+                        icon={<FaTable />}
+                        title="Registered Camps"
+                        description="View your registered camps"
+                        link="/dashboard/participant/registered-camps"
                     />
                 </div>
             </div>
