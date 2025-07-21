@@ -9,16 +9,16 @@ const Banner = () => {
   return (
     <Carousel infiniteLoop={true} autoPlay={true} showThumbs={false}>
       <div>
-        <img className="h-120 object-cover" src={img1} />
+        <img className="h-60 lg:h-116 object-cover" src={img1} />
         
       </div>
       <div>
-        <img className="h-120 object-cover" src={img2} />
-        
+        <img className="h-60 lg:h-116 object-cover" src={img2} />
+
       </div>
       <div>
-        <img className="h-120 object-cover " src={img3} />
-        
+        <img className="h-60 lg:h-116 object-cover" src={img3} />
+
       </div>
     </Carousel>
   );

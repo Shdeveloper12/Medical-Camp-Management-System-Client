@@ -293,7 +293,13 @@ amountPaid || 0), 0);
                 {/* Quick Actions */}
                 <div className=" p-6 rounded-lg shadow">
                     <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <QuickActionCard 
+                            icon={<FaUser />}
+                            title="Profile"
+                            description="Check camp registrations"
+                            link="/dashboard/organizer/profile"
+                        />
                         <QuickActionCard 
                             icon={<FaPlus />}
                             title="Add New Camp"
@@ -307,12 +313,14 @@ amountPaid || 0), 0);
                             link="/dashboard/organizer/manage-camps"
                         />
                         <QuickActionCard 
-                            icon={<FaUsers />}
-                            title="View Registrations"
+                            icon={<FaTable />}
+                            title="Manage Registrations"
                             description="Check camp registrations"
                             link="/dashboard/organizer/manage-registered-camps"
                         />
+                        
                     </div>
+
                 </div>
             </div>
             </>
