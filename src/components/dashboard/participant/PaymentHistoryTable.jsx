@@ -221,16 +221,16 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
         </Helmet>
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mx-2 sm:mx-4 lg:mx-8">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-400">Payment History</h2>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-400">Payment History</h2>
                     {lastUpdated && (
                         <p className="text-xs text-gray-300 mt-1">
                             Last updated: {formatDate(lastUpdated, 'MMM dd, yyyy h:mm a')}
                         </p>
                     )}
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                     <div className="text-sm text-gray-300">
                         Total Payments: {filteredAndSortedPayments.length}
                     </div>
@@ -239,24 +239,25 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
                         onClick={() => fetchPaymentHistory()}
                         disabled={loading}
                         title="Refresh Data"
+                        className="w-fit"
                     >
-                        {loading ? <FaSpinner className="animate-spin" /> : '🔄'} Refresh
+                        {loading ? <FaSpinner className="animate-spin mr-1" /> : '🔄'} Refresh
                     </Button>
                 </div>
             </div>
 
             {/* Filters and Search */}
-            <div className="bg-white rounded-lg shadow-md p-4">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-white rounded-lg shadow-md mx-2 sm:mx-4 lg:mx-8 p-3 sm:p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     {/* Search */}
-                    <div>
+                    <div className="sm:col-span-2 lg:col-span-1">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
                         <input
                             type="text"
-                            placeholder="Search camps, transaction ID, method..."
+                            placeholder="Search camps, transaction..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         />
                     </div>
                     
@@ -266,7 +267,7 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="succeeded">Succeeded</option>
@@ -283,7 +284,7 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         >
                             <option value="paymentDate">Payment Date</option>
                             <option value="amount">Amount</option>
@@ -298,7 +299,7 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
                         <select
                             value={sortOrder}
                             onChange={(e) => setSortOrder(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         >
                             <option value="desc">Newest First</option>
                             <option value="asc">Oldest First</option>
@@ -307,141 +308,143 @@ Receipt generated on: ${formatDate(new Date(), 'PPP p')}
                 </div>
             </div>
 
-            {/* Table */}
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+            {/* Table/Card Layout */}
+            <div className="bg-white rounded-lg shadow-md overflow-hidden mx-2 sm:mx-4 lg:mx-8">
                 {filteredAndSortedPayments.length === 0 ? (
-                    <div className="p-8 text-center">
-                        <FaInfoCircle className="text-4xl text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No Payment History</h3>
-                        <p className="text-gray-600">
+                    <div className="p-6 sm:p-8 text-center">
+                        <FaInfoCircle className="text-3xl sm:text-4xl text-gray-400 mx-auto mb-3 sm:mb-4" />
+                        <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No Payment History</h3>
+                        <p className="text-sm sm:text-base text-gray-600">
                             {searchTerm || statusFilter !== 'all' 
                                 ? 'No payments match your current filters.' 
                                 : 'You haven\'t made any payments yet.'}
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Transaction Details
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Camp Information
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Amount & Method
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Status
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {filteredAndSortedPayments.map((payment, index) => (
-                                    <tr key={payment._id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                                        {/* Transaction Details */}
-                                        <td className="px-6 py-4">
-                                            <div>
-                                                <div className="text-sm font-medium text-gray-900">
-                                                    {payment.transactionId || 'N/A'}
-                                                </div>
-                                                <div className="flex items-center text-sm text-gray-600 mt-1">
-                                                    <FaCalendarAlt className="mr-1" />
-                                                    {formatDate(payment.paymentDate, 'MMM dd, yyyy')}
-                                                </div>
-                                                <div className="text-xs text-gray-500 mt-1">
-                                                    {formatDate(payment.paymentDate, 'h:mm a')}
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        {/* Camp Information */}
-                                        <td className="px-6 py-4">
-                                            <div>
-                                                <div className="text-sm font-medium text-gray-900">
-                                                    {payment.campName || 'N/A'}
-                                                </div>
-                                                {payment.campDate && (
-                                                    <div className="text-sm text-gray-600 mt-1">
-                                                        <FaCalendarAlt className="inline mr-1" />
-                                                        {formatDate(payment.campDate)}
+                    <>
+                        {/* Desktop Table View - Hidden on mobile */}
+                        <div className="hidden lg:block overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Transaction Details
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Camp Information
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Amount & Method
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Status
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {filteredAndSortedPayments.map((payment, index) => (
+                                        <tr key={payment._id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                            {/* Transaction Details */}
+                                            <td className="px-6 py-4">
+                                                <div>
+                                                    <div className="text-sm font-medium text-gray-900">
+                                                        {payment.transactionId || 'N/A'}
                                                     </div>
-                                                )}
-                                                {payment.location && (
+                                                    <div className="flex items-center text-sm text-gray-600 mt-1">
+                                                        <FaCalendarAlt className="mr-1" />
+                                                        {formatDate(payment.paymentDate, 'MMM dd, yyyy')}
+                                                    </div>
                                                     <div className="text-xs text-gray-500 mt-1">
-                                                        📍 {payment.location}
+                                                        {formatDate(payment.paymentDate, 'h:mm a')}
                                                     </div>
-                                                )}
-                                                {payment.healthcareProfessional && (
-                                                    <div className="text-xs text-blue-600 mt-1">
-                                                        👨‍⚕️ {payment.healthcareProfessional}
-                                                        {payment.specialty && ` (${payment.specialty})`}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </td>
+                                                </div>
+                                            </td>
 
-                                        {/* Amount & Method */}
-                                        <td className="px-6 py-4">
-                                            <div>
-                                                <div className="flex items-center text-sm font-bold text-gray-900">
-                                                    <FaDollarSign className="mr-1 text-green-600" />
-                                                    {payment.amount ? `$${payment.amount}` : 'FREE'}
-                                                    {payment.currency && payment.currency !== 'USD' && (
-                                                        <span className="ml-1 text-xs text-gray-500">
-                                                            {payment.currency}
-                                                        </span>
+                                            {/* Camp Information */}
+                                            <td className="px-6 py-4">
+                                                <div>
+                                                    <div className="text-sm font-medium text-gray-900">
+                                                        {payment.campName || 'N/A'}
+                                                    </div>
+                                                    {payment.campDate && (
+                                                        <div className="text-sm text-gray-600 mt-1">
+                                                            <FaCalendarAlt className="inline mr-1" />
+                                                            {formatDate(payment.campDate)}
+                                                        </div>
+                                                    )}
+                                                    {payment.location && (
+                                                        <div className="text-xs text-gray-500 mt-1">
+                                                            📍 {payment.location}
+                                                        </div>
+                                                    )}
+                                                    {payment.healthcareProfessional && (
+                                                        <div className="text-xs text-blue-600 mt-1">
+                                                            👨‍⚕️ {payment.healthcareProfessional}
+                                                            {payment.specialty && ` (${payment.specialty})`}
+                                                        </div>
                                                     )}
                                                 </div>
-                                                <div className="flex items-center text-sm text-gray-600 mt-1">
-                                                    {getPaymentMethodIcon(payment.paymentMethod)}
-                                                    <span className="ml-1">
-                                                        {payment.paymentMethod || 'Credit Card'}
+                                            </td>
+
+                                            {/* Amount & Method */}
+                                            <td className="px-6 py-4">
+                                                <div>
+                                                    <div className="flex items-center text-sm font-bold text-gray-900">
+                                                        <FaDollarSign className="mr-1 text-green-600" />
+                                                        {payment.amount ? `$${payment.amount}` : 'FREE'}
+                                                        {payment.currency && payment.currency !== 'USD' && (
+                                                            <span className="ml-1 text-xs text-gray-500">
+                                                                {payment.currency}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex items-center text-sm text-gray-600 mt-1">
+                                                        {getPaymentMethodIcon(payment.paymentMethod)}
+                                                        <span className="ml-1">
+                                                            {payment.paymentMethod || 'Credit Card'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-xs text-gray-500 mt-1">
+                                                        Registration Fee
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            {/* Status */}
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center">
+                                                    {getStatusIcon(payment.status)}
+                                                    <span className={`ml-2 inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getStatusColor(payment.status)}`}>
+                                                        {payment.status?.charAt(0).toUpperCase() + payment.status?.slice(1) || 'Unknown'}
                                                     </span>
                                                 </div>
-                                                <div className="text-xs text-gray-500 mt-1">
-                                                    Registration Fee
-                                                </div>
-                                            </div>
-                                        </td>
+                                                {payment.failureReason && (
+                                                    <div className="text-xs text-red-600 mt-1">
+                                                        {payment.failureReason}
+                                                    </div>
+                                                )}
+                                            </td>
 
-                                        {/* Status */}
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center">
-                                                {getStatusIcon(payment.status)}
-                                                <span className={`ml-2 inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getStatusColor(payment.status)}`}>
-                                                    {payment.status?.charAt(0).toUpperCase() + payment.status?.slice(1) || 'Unknown'}
-                                                </span>
-                                            </div>
-                                            {payment.failureReason && (
-                                                <div className="text-xs text-red-600 mt-1">
-                                                    {payment.failureReason}
-                                                </div>
-                                            )}
-                                        </td>
-
-                                        {/* Actions */}
-                                        <td className="px-6 py-4">
-                                            <div className="flex space-x-2">
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => handleDownloadReceipt(payment)}
-                                                    title="Download Receipt"
-                                                >
-                                                    <FaDownload className="text-blue-600" />
-                                                </Button>
-                                                
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => {
-                                                        const details = `
+                                            {/* Actions */}
+                                            <td className="px-6 py-4">
+                                                <div className="flex space-x-2">
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        onClick={() => handleDownloadReceipt(payment)}
+                                                        title="Download Receipt"
+                                                    >
+                                                        <FaDownload className="text-blue-600" />
+                                                    </Button>
+                                                    
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        onClick={() => {
+                                                            const details = `
 CAMP REGISTRATION DETAILS
 ========================
 
@@ -468,69 +471,194 @@ REGISTRATION DETAILS
 ${payment.failureReason ? `• Failure Reason: ${payment.failureReason}` : ''}
 
 Status: ${payment.status === 'paid' || payment.status === 'succeeded' ? '✅ CONFIRMED' : payment.status === 'pending' ? '⏳ PENDING' : '❌ FAILED'}
-                                                        `;
-                                                        
-                                                        // Create a modal-like experience with detailed info
-                                                        const blob = new Blob([details], { type: 'text/plain' });
-                                                        const url = window.URL.createObjectURL(blob);
-                                                        const link = document.createElement('a');
-                                                        link.href = url;
-                                                        link.download = `camp-details-${payment.transactionId}.txt`;
-                                                        
-                                                        toast.success(`Viewing details for ${payment.campName}`, {
-                                                            duration: 4000,
-                                                            icon: '📋'
-                                                        });
-                                                        
-                                                        // Optional: Auto-download details
-                                                        // link.click();
-                                                        window.URL.revokeObjectURL(url);
-                                                    }}
-                                                    title="View Camp Details"
-                                                >
-                                                    <FaEye className="text-green-600" />
-                                                </Button>
+                                                            `;
+                                                            
+                                                            // Create a modal-like experience with detailed info
+                                                            const blob = new Blob([details], { type: 'text/plain' });
+                                                            const url = window.URL.createObjectURL(blob);
+                                                            const link = document.createElement('a');
+                                                            link.href = url;
+                                                            link.download = `camp-details-${payment.transactionId}.txt`;
+                                                            
+                                                            toast.success(`Viewing details for ${payment.campName}`, {
+                                                                duration: 4000,
+                                                                icon: '📋'
+                                                            });
+                                                            
+                                                            // Optional: Auto-download details
+                                                            // link.click();
+                                                            window.URL.revokeObjectURL(url);
+                                                        }}
+                                                        title="View Camp Details"
+                                                    >
+                                                        <FaEye className="text-green-600" />
+                                                    </Button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile/Tablet Card View - Visible on mobile and tablet */}
+                        <div className="lg:hidden divide-y divide-gray-200">
+                            {filteredAndSortedPayments.map((payment) => (
+                                <div key={payment._id} className="p-4 sm:p-6 bg-white hover:bg-gray-50 transition-colors">
+                                    {/* Header with Camp Name and Status */}
+                                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-3">
+                                        <div className="flex-1 mb-2 sm:mb-0">
+                                            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1">
+                                                {payment.campName || 'N/A'}
+                                            </h3>
+                                            <div className="flex items-center text-sm text-gray-600">
+                                                <FaCalendarAlt className="mr-1" />
+                                                {formatDate(payment.paymentDate, 'MMM dd, yyyy')}
+                                                <span className="mx-2">•</span>
+                                                {formatDate(payment.paymentDate, 'h:mm a')}
                                             </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                        </div>
+                                        <div className="flex items-center justify-between sm:justify-end gap-3">
+                                            <div className="flex items-center">
+                                                {getStatusIcon(payment.status)}
+                                                <span className={`ml-2 inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getStatusColor(payment.status)}`}>
+                                                    {payment.status?.charAt(0).toUpperCase() + payment.status?.slice(1) || 'Unknown'}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center text-lg font-bold text-gray-900">
+                                                <FaDollarSign className="mr-1 text-green-600" />
+                                                {payment.amount ? `${payment.amount}` : 'FREE'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Transaction ID */}
+                                    <div className="mb-3">
+                                        <div className="text-sm text-gray-600">Transaction ID</div>
+                                        <div className="text-sm font-mono text-gray-900">
+                                            {payment.transactionId || 'N/A'}
+                                        </div>
+                                    </div>
+
+                                    {/* Camp Details */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                        {payment.campDate && (
+                                            <div>
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Camp Date</div>
+                                                <div className="text-sm text-gray-900">
+                                                    {formatDate(payment.campDate)}
+                                                </div>
+                                            </div>
+                                        )}
+                                        {payment.location && (
+                                            <div>
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Location</div>
+                                                <div className="text-sm text-gray-900">
+                                                    📍 {payment.location}
+                                                </div>
+                                            </div>
+                                        )}
+                                        {payment.healthcareProfessional && (
+                                            <div className="sm:col-span-2">
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Healthcare Professional</div>
+                                                <div className="text-sm text-blue-600">
+                                                    👨‍⚕️ {payment.healthcareProfessional}
+                                                    {payment.specialty && ` (${payment.specialty})`}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Payment Details */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                        <div>
+                                            <div className="text-xs text-gray-500 uppercase tracking-wide">Payment Method</div>
+                                            <div className="flex items-center text-sm text-gray-900">
+                                                {getPaymentMethodIcon(payment.paymentMethod)}
+                                                <span className="ml-1">
+                                                    {payment.paymentMethod || 'Credit Card'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-gray-500 uppercase tracking-wide">Amount</div>
+                                            <div className="text-sm text-gray-900">
+                                                ${payment.amount || 0} {payment.currency || 'USD'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Failure Reason */}
+                                    {payment.failureReason && (
+                                        <div className="mb-4 p-2 bg-red-50 border border-red-200 rounded-md">
+                                            <div className="text-xs text-red-800 font-medium">Failure Reason:</div>
+                                            <div className="text-sm text-red-600">{payment.failureReason}</div>
+                                        </div>
+                                    )}
+
+                                    {/* Actions */}
+                                    <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-gray-100">
+                                        <Button
+                                            size="sm"
+                                            className="flex-1 justify-center"
+                                            onClick={() => handleDownloadReceipt(payment)}
+                                        >
+                                            <FaDownload className="mr-2" />
+                                            Download Receipt
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="flex-1 justify-center"
+                                            onClick={() => {
+                                                toast.success(`Viewing details for ${payment.campName}`, {
+                                                    duration: 4000,
+                                                    icon: '📋'
+                                                });
+                                            }}
+                                        >
+                                            <FaEye className="mr-2" />
+                                            View Details
+                                        </Button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </>
                 )}
             </div>
 
             {/* Summary Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-green-600">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mx-2 sm:mx-4 lg:mx-8">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-green-600">
                         {payments.filter(p => p.status === 'succeeded' || p.status === 'paid' || p.status === 'completed').length}
                     </div>
-                    <div className="text-sm text-gray-600">Successful Payments</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Successful Payments</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-yellow-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-yellow-600">
                         {payments.filter(p => p.status === 'pending').length}
                     </div>
-                    <div className="text-sm text-gray-600">Pending Payments</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Pending Payments</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-red-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center sm:col-span-1 col-span-2 sm:col-start-auto">
+                    <div className="text-xl sm:text-2xl font-bold text-red-600">
                         {payments.filter(p => p.status === 'failed' || p.status === 'declined').length}
                     </div>
-                    <div className="text-sm text-gray-600">Failed Payments</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Failed Payments</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-purple-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-purple-600">
                         ${getTotalPaid().toFixed(2)}
                     </div>
-                    <div className="text-sm text-gray-600">Total Amount Paid</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Total Amount Paid</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-blue-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-blue-600">
                         ${payments.length > 0 ? (getTotalPaid() / payments.filter(p => p.amount > 0).length || 0).toFixed(2) : '0.00'}
                     </div>
-                    <div className="text-sm text-gray-600">Average Per Camp</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Average Per Camp</div>
                 </div>
             </div>
         </div>
