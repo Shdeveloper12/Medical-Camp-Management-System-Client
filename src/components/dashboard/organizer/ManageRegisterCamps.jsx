@@ -344,11 +344,11 @@ const ManageRegisterCamps = () => {
             </div>
 
             {/* Enhanced Filters and Search */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Filters & Search</h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 mx-2 sm:mx-4 lg:mx-8">
+                <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-3 sm:mb-4">Filters & Search</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     {/* Search */}
-                    <div>
+                    <div className="sm:col-span-2 lg:col-span-1">
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Search
                         </label>
@@ -357,7 +357,7 @@ const ManageRegisterCamps = () => {
                             placeholder="Search by name, email, or camp..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                         />
                     </div>
 
@@ -369,7 +369,7 @@ const ManageRegisterCamps = () => {
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="pending">Pending</option>
@@ -387,7 +387,7 @@ const ManageRegisterCamps = () => {
                         <select
                             value={filterPaymentStatus}
                             onChange={(e) => setFilterPaymentStatus(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                         >
                             <option value="all">All Payments</option>
                             <option value="paid">Paid</option>
@@ -404,7 +404,7 @@ const ManageRegisterCamps = () => {
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-400 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                         >
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
@@ -417,127 +417,265 @@ const ManageRegisterCamps = () => {
             </div>
 
             {/* Registrations Table */}
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+            <div className="bg-white rounded-lg shadow-md overflow-hidden mx-2 sm:mx-4 lg:mx-8">
                 {filteredRegistrations.length === 0 ? (
-                    <div className="p-8 text-center">
-                        <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-                            <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="p-6 sm:p-8 text-center">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                            <svg className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No registrations found</h3>
-                        <p className="text-gray-500">
+                        <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No registrations found</h3>
+                        <p className="text-sm sm:text-base text-gray-500">
                             {searchTerm || filterStatus !== 'all' 
                                 ? 'No registrations match your current filters.' 
                                 : 'No registrations have been submitted yet.'}
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Participant
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Camp & Fees
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Registration Date
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Status
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Payment Details
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {filteredRegistrations.map((registration) => (
-                                    <tr key={registration._id} className="hover:bg-gray-50">
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div>
-                                                <div className="text-sm font-medium text-gray-900">
-                                                    {registration.name}
-                                                </div>
-                                                <div className="text-sm text-gray-500">
-                                                    {registration.email}
-                                                </div>
-                                                <div className="text-xs text-gray-400">
-                                                    Age: {registration.age} • {registration.gender}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div>
-                                                <div className="text-sm font-medium text-gray-900">
-                                                    {registration.campName}
-                                                </div>
-                                                <div className="text-sm font-semibold text-green-600">
-                                                    ${registration.amountPaid || 0}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {formatDate(registration.registrationDate)}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            {getStatusBadge(registration.status)}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="space-y-1">
-                                                {getPaymentStatusBadge(registration.paymentStatus)}
-                                                <div className="text-xs text-gray-500 capitalize">
-                                                    via {registration.paymentMethod || 'card'}
-                                                </div>
-                                                {registration.paymentIntentId && (
-                                                    <div className="text-xs text-gray-400 font-mono">
-                                                        ID: {registration.paymentIntentId.slice(-8)}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                            <Button
-                                                onClick={() => handleViewDetails(registration)}
-                                                variant="ghost"
-                                                size="sm"
-                                                className="text-blue-600 hover:text-blue-700"
-                                            >
-                                                View
-                                            </Button>
-                                            
-                                            {registration.status === 'pending' && (
-                                                <>
-                                                    <Button
-                                                        onClick={() => handleApproveRegistration(registration._id)}
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="text-green-600 hover:text-green-700"
-                                                    >
-                                                        Approve
-                                                    </Button>
-                                                    <Button
-                                                        onClick={() => handleRejectRegistration(registration._id)}
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="text-red-600 hover:text-red-700"
-                                                    >
-                                                        Reject
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </td>
+                    <>
+                        {/* Desktop Table View */}
+                        <div className="hidden lg:block overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Participant
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Camp & Fees
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Registration Date
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Status
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Payment Details
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Actions
+                                        </th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {filteredRegistrations.map((registration) => (
+                                        <tr key={registration._id} className="hover:bg-gray-50">
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div>
+                                                    <div className="text-sm font-medium text-gray-900">
+                                                        {registration.name}
+                                                    </div>
+                                                    <div className="text-sm text-gray-500">
+                                                        {registration.email}
+                                                    </div>
+                                                    <div className="text-xs text-gray-400">
+                                                        Age: {registration.age} • {registration.gender}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div>
+                                                    <div className="text-sm font-medium text-gray-900">
+                                                        {registration.campName}
+                                                    </div>
+                                                    <div className="text-sm font-semibold text-green-600">
+                                                        ${registration.amountPaid || 0}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                {formatDate(registration.registrationDate)}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                {getStatusBadge(registration.status)}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div className="space-y-1">
+                                                    {getPaymentStatusBadge(registration.paymentStatus)}
+                                                    <div className="text-xs text-gray-500 capitalize">
+                                                        via {registration.paymentMethod || 'card'}
+                                                    </div>
+                                                    {registration.paymentIntentId && (
+                                                        <div className="text-xs text-gray-400 font-mono">
+                                                            ID: {registration.paymentIntentId.slice(-8)}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                                <Button
+                                                    onClick={() => handleViewDetails(registration)}
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="text-blue-600 hover:text-blue-700"
+                                                >
+                                                    View
+                                                </Button>
+                                                
+                                                {registration.status === 'pending' && (
+                                                    <>
+                                                        <Button
+                                                            onClick={() => handleApproveRegistration(registration._id)}
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="text-green-600 hover:text-green-700"
+                                                        >
+                                                            Approve
+                                                        </Button>
+                                                        <Button
+                                                            onClick={() => handleRejectRegistration(registration._id)}
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="text-red-600 hover:text-red-700"
+                                                        >
+                                                            Reject
+                                                        </Button>
+                                                    </>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile/Tablet Card View */}
+                        <div className="lg:hidden p-3 sm:p-4 space-y-4">
+                            {filteredRegistrations.map((registration) => (
+                                <div key={registration._id} className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                                    {/* Header with Name and Status */}
+                                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+                                        <div className="flex-1">
+                                            <h3 className="text-base sm:text-lg font-semibold text-gray-900">
+                                                {registration.name}
+                                            </h3>
+                                            <p className="text-sm text-gray-500 mt-1">
+                                                {registration.email}
+                                            </p>
+                                            <div className="flex items-center space-x-2 mt-2">
+                                                <span className="text-xs text-gray-400">
+                                                    Age: {registration.age}
+                                                </span>
+                                                <span className="text-xs text-gray-400">•</span>
+                                                <span className="text-xs text-gray-400 capitalize">
+                                                    {registration.gender}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col sm:items-end space-y-2">
+                                            {getStatusBadge(registration.status)}
+                                            {getPaymentStatusBadge(registration.paymentStatus)}
+                                        </div>
+                                    </div>
+
+                                    {/* Camp and Payment Info */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                        <div className="space-y-2">
+                                            <div className="flex items-start space-x-2">
+                                                <svg className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                </svg>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-xs text-gray-500 uppercase tracking-wide">Camp</p>
+                                                    <p className="text-sm font-medium text-gray-900 break-words">
+                                                        {registration.campName}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="flex items-start space-x-2">
+                                                <svg className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3a2 2 0 012-2h4a2 2 0 012 2v4m-6 4v10m4-10v10M5 9h14l-1 12H6L5 9z" />
+                                                </svg>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-xs text-gray-500 uppercase tracking-wide">Registration Date</p>
+                                                    <p className="text-sm text-gray-900">
+                                                        {formatDate(registration.registrationDate)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="space-y-2">
+                                            <div className="flex items-start space-x-2">
+                                                <svg className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                                                </svg>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-xs text-gray-500 uppercase tracking-wide">Amount</p>
+                                                    <p className="text-lg font-bold text-green-600">
+                                                        ${registration.amountPaid || 0}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="flex items-start space-x-2">
+                                                <svg className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                                </svg>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-xs text-gray-500 uppercase tracking-wide">Payment Method</p>
+                                                    <p className="text-sm text-gray-900 capitalize">
+                                                        {registration.paymentMethod || 'card'}
+                                                    </p>
+                                                    {registration.paymentIntentId && (
+                                                        <p className="text-xs text-gray-400 font-mono mt-1">
+                                                            ID: {registration.paymentIntentId.slice(-8)}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Action Buttons */}
+                                    <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-gray-100">
+                                        <Button
+                                            onClick={() => handleViewDetails(registration)}
+                                            variant="outline"
+                                            size="sm"
+                                            className="flex-1 text-blue-600 border-blue-200 hover:bg-blue-50"
+                                        >
+                                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            View Details
+                                        </Button>
+                                        
+                                        {registration.status === 'pending' && (
+                                            <>
+                                                <Button
+                                                    onClick={() => handleApproveRegistration(registration._id)}
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="flex-1 text-green-600 border-green-200 hover:bg-green-50"
+                                                >
+                                                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                    Approve
+                                                </Button>
+                                                <Button
+                                                    onClick={() => handleRejectRegistration(registration._id)}
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="flex-1 text-red-600 border-red-200 hover:bg-red-50"
+                                                >
+                                                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                    Reject
+                                                </Button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </>
                 )}
             </div>
 
@@ -549,16 +687,16 @@ const ManageRegisterCamps = () => {
                 size="lg"
             >
                 {selectedRegistration && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                         {/* Camp Information */}
-                        <div className="bg-blue-50 p-4 rounded-lg">
+                        <div className="bg-blue-50 p-3 sm:p-4 rounded-lg">
                             <h4 className="font-medium text-blue-900 mb-2">Camp Information</h4>
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 <div>
-                                    <p className="text-blue-800 font-medium">{selectedRegistration.campName}</p>
+                                    <p className="text-blue-800 font-medium text-sm sm:text-base">{selectedRegistration.campName}</p>
                                 </div>
                                 <div>
-                                    <p className="text-blue-800">
+                                    <p className="text-blue-800 text-sm sm:text-base">
                                         <span className="font-medium">Fee:</span> ${selectedRegistration.amountPaid || 0}
                                     </p>
                                 </div>
@@ -566,9 +704,9 @@ const ManageRegisterCamps = () => {
                         </div>
 
                         {/* Payment Information */}
-                        <div className="bg-green-50 p-4 rounded-lg">
+                        <div className="bg-green-50 p-3 sm:p-4 rounded-lg">
                             <h4 className="font-medium text-green-900 mb-3">Payment Information</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-green-700 mb-1">
                                         Payment Status
@@ -582,14 +720,14 @@ const ManageRegisterCamps = () => {
                                     <label className="block text-sm font-medium text-green-700 mb-1">
                                         Payment Method
                                     </label>
-                                    <p className="text-green-900 capitalize">{selectedRegistration.paymentMethod || 'card'}</p>
+                                    <p className="text-green-900 capitalize text-sm sm:text-base">{selectedRegistration.paymentMethod || 'card'}</p>
                                 </div>
                                 
-                                <div>
+                                <div className="sm:col-span-2 lg:col-span-1">
                                     <label className="block text-sm font-medium text-green-700 mb-1">
                                         Amount
                                     </label>
-                                    <p className="text-green-900 font-semibold">${selectedRegistration.amountPaid || 0}</p>
+                                    <p className="text-green-900 font-semibold text-sm sm:text-base">${selectedRegistration.amountPaid || 0}</p>
                                 </div>
                             </div>
                             
@@ -598,7 +736,7 @@ const ManageRegisterCamps = () => {
                                     <label className="block text-sm font-medium text-green-700 mb-1">
                                         Payment Transaction ID
                                     </label>
-                                    <p className="text-green-900 font-mono text-sm bg-green-100 p-2 rounded">
+                                    <p className="text-green-900 font-mono text-xs sm:text-sm bg-green-100 p-2 rounded break-all">
                                         {selectedRegistration.paymentIntentId}
                                     </p>
                                 </div>
@@ -609,75 +747,75 @@ const ManageRegisterCamps = () => {
                                     <label className="block text-sm font-medium text-green-700 mb-1">
                                         Payment Date
                                     </label>
-                                    <p className="text-green-900">{formatDateTime(selectedRegistration.paymentDate)}</p>
+                                    <p className="text-green-900 text-sm sm:text-base">{formatDateTime(selectedRegistration.paymentDate)}</p>
                                 </div>
                             )}
                         </div>
 
                         {/* Participant Details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Full Name
                                 </label>
-                                <p className="text-gray-900">{selectedRegistration.name}</p>
+                                <p className="text-gray-900 text-sm sm:text-base">{selectedRegistration.name}</p>
                             </div>
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Email
                                 </label>
-                                <p className="text-gray-900">{selectedRegistration.email}</p>
+                                <p className="text-gray-900 text-sm sm:text-base break-all">{selectedRegistration.email}</p>
                             </div>
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Phone
                                 </label>
-                                <p className="text-gray-900">{selectedRegistration.phone}</p>
+                                <p className="text-gray-900 text-sm sm:text-base">{selectedRegistration.phone}</p>
                             </div>
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Age
                                 </label>
-                                <p className="text-gray-900">{selectedRegistration.age} years old</p>
+                                <p className="text-gray-900 text-sm sm:text-base">{selectedRegistration.age} years old</p>
                             </div>
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Gender
                                 </label>
-                                <p className="text-gray-900 capitalize">{selectedRegistration.gender}</p>
+                                <p className="text-gray-900 capitalize text-sm sm:text-base">{selectedRegistration.gender}</p>
                             </div>
                             
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Emergency Contact
                                 </label>
-                                <p className="text-gray-900">{selectedRegistration.emergencyContact}</p>
+                                <p className="text-gray-900 text-sm sm:text-base">{selectedRegistration.emergencyContact}</p>
                             </div>
                         </div>
 
                         {/* Medical History */}
                         {selectedRegistration.medicalHistory && (
-                            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                            <div className="mt-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Medical History
                                 </label>
-                                <p className="text-gray-900 bg-gray-50 p-3 rounded-md">
+                                <p className="text-gray-900 bg-gray-50 p-3 rounded-md text-sm sm:text-base">
                                     {selectedRegistration.medicalHistory}
                                 </p>
                             </div>
                         )}
 
                         {/* Registration Status */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 *:p-4 bg-gray-50 rounded-lg">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Registration Date
                                 </label>
-                                <p className="text-gray-900">{formatDateTime(selectedRegistration.registrationDate)}</p>
+                                <p className="text-gray-900 text-sm sm:text-base">{formatDateTime(selectedRegistration.registrationDate)}</p>
                             </div>
                             
                             <div>
@@ -692,14 +830,14 @@ const ManageRegisterCamps = () => {
 
                         {/* Action Buttons */}
                         {selectedRegistration.status === 'pending' && (
-                            <div className="flex gap-3 pt-4 border-t">
+                            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
                                 <Button
                                     onClick={() => {
                                         handleApproveRegistration(selectedRegistration._id);
                                         setShowDetailsModal(false);
                                     }}
                                     variant="primary"
-                                    className="bg-green-600 hover:bg-green-700"
+                                    className="flex-1 bg-green-600 hover:bg-green-700"
                                 >
                                     Approve Registration
                                 </Button>
@@ -709,7 +847,7 @@ const ManageRegisterCamps = () => {
                                         setShowDetailsModal(false);
                                     }}
                                     variant="outline"
-                                    className="border-red-300 text-red-700 hover:bg-red-50"
+                                    className="flex-1 border-red-300 text-red-700 hover:bg-red-50"
                                 >
                                     Reject Registration
                                 </Button>
