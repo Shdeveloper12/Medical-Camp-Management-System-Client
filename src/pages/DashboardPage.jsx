@@ -161,36 +161,38 @@ amountPaid || 0), 0);
             <Helmet>
                 <title className='font-open-sans'>MCMS | Dashboard</title>
             </Helmet>
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
                 {/* Welcome Section with Real-time Indicator */}
-                <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-6 rounded-lg">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <h1 className="text-3xl font-bold mb-2">Welcome back, {user?.displayName || 'Organizer'}!</h1>
-                            <p className="text-blue-100">Manage your medical camps and track performance</p>
+                <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4 sm:p-6 rounded-lg mx-2 sm:mx-4 lg:mx-0">
+                    <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
+                        <div className="flex-1">
+                            <h1 className="text-2xl sm:text-3xl font-bold mb-2">Welcome back, {user?.displayName || 'Organizer'}!</h1>
+                            <p className="text-blue-100 text-sm sm:text-base">Manage your medical camps and track performance</p>
                         </div>
-                        <div className="text-right">
+                        <div className="flex flex-col sm:flex-row sm:items-center lg:text-right gap-3 sm:gap-4">
                             <button
                                 onClick={handleRefresh}
-                                className="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                                className="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg flex items-center justify-center gap-2 transition-colors text-sm sm:text-base"
                                 disabled={isLoading}
                             >
-                                <FaSync className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+                                <FaSync className={`w-3 h-3 sm:w-4 sm:h-4 ${isLoading ? 'animate-spin' : ''}`} />
                                 Refresh
                             </button>
-                            <p className="text-blue-200 text-sm mt-1">
-                                Last updated: {format(lastUpdated, 'HH:mm:ss')}
-                            </p>
-                            <div className="flex items-center gap-2 text-blue-200 text-xs mt-1">
-                                <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                                Auto-refresh: 30s
+                            <div className="text-center sm:text-right">
+                                <p className="text-blue-200 text-xs sm:text-sm">
+                                    Last updated: {format(lastUpdated, 'HH:mm:ss')}
+                                </p>
+                                <div className="flex items-center justify-center sm:justify-end gap-2 text-blue-200 text-xs mt-1">
+                                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                                    Auto-refresh: 30s
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Real-time Statistics Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 px-2 sm:px-4 lg:px-0">
                     <StatCard 
                         icon={<FaCampground className="text-blue-500" />}
                         title="Total Camps"
@@ -222,9 +224,9 @@ amountPaid || 0), 0);
                 </div>
 
                 {/* Real-time Recent Camps Table */}
-                <div className="bg-white p-6 rounded-lg shadow">
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-xl font-semibold flex items-center gap-2">
+                <div className="bg-white p-3 sm:p-4 lg:p-6 rounded-lg shadow mx-2 sm:mx-4 lg:mx-0">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3">
+                        <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
                             <FaChartLine className="text-blue-500" />
                             <span className='text-gray-700'>Recent Camps</span>
                             <span className="text-sm text-gray-500">({dashboardData?.recentCamps?.length || 0})</span>
@@ -240,60 +242,112 @@ amountPaid || 0), 0);
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full table-auto">
-                                <thead>
-                                    <tr className="bg-gray-50">
-                                        <th className="px-4 py-2 text-left text-gray-600">Camp Name</th>
-                                        <th className="px-4 py-2 text-left text-gray-600">Date</th>
-                                        <th className="px-4 py-2 text-left text-gray-600">Participants</th>
-                                        <th className="px-4 py-2 text-left text-gray-600">Fees</th>
-                                        <th className="px-4 py-2 text-left text-gray-600">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {dashboardData?.recentCamps?.length > 0 ? (
-                                        dashboardData.recentCamps.map((camp) => (
-                                            <tr key={camp.id} className="border-b  hover:bg-gray-50">
-                                                <td className="px-4 py-2 text-gray-600 font-medium">{camp.name}</td>
-                                                <td className="px-4 text-gray-400 py-2">{camp.date}</td>
-                                                <td className="px-4 py-2">
-                                                    <div className="flex items-center gap-2">
-                                                        <FaUsers className="w-3 h-3 text-gray-400" />
-                                                        {camp.participants}
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-2 font-semibold text-green-600">
-                                                    ${camp.fees}
-                                                </td>
-                                                <td className="px-4 py-2">
-                                                    <span className={`px-2 py-1 rounded-full text-sm ${
-                                                        camp.status === 'Upcoming' 
-                                                            ? 'bg-blue-100 text-blue-800' 
-                                                            : 'bg-green-100 text-green-800'
-                                                    }`}>
-                                                        {camp.status}
-                                                    </span>
+                        <>
+                            {/* Desktop Table View */}
+                            <div className="hidden lg:block overflow-x-auto">
+                                <table className="w-full table-auto">
+                                    <thead>
+                                        <tr className="bg-gray-50">
+                                            <th className="px-4 py-2 text-left text-gray-600">Camp Name</th>
+                                            <th className="px-4 py-2 text-left text-gray-600">Date</th>
+                                            <th className="px-4 py-2 text-left text-gray-600">Participants</th>
+                                            <th className="px-4 py-2 text-left text-gray-600">Fees</th>
+                                            <th className="px-4 py-2 text-left text-gray-600">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {dashboardData?.recentCamps?.length > 0 ? (
+                                            dashboardData.recentCamps.map((camp) => (
+                                                <tr key={camp.id} className="border-b hover:bg-gray-50">
+                                                    <td className="px-4 py-2 text-gray-600 font-medium">{camp.name}</td>
+                                                    <td className="px-4 text-gray-400 py-2">{camp.date}</td>
+                                                    <td className="px-4 py-2">
+                                                        <div className="flex items-center gap-2">
+                                                            <FaUsers className="w-3 h-3 text-gray-400" />
+                                                            {camp.participants}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-2 font-semibold text-green-600">
+                                                        ${camp.fees}
+                                                    </td>
+                                                    <td className="px-4 py-2">
+                                                        <span className={`px-2 py-1 rounded-full text-sm ${
+                                                            camp.status === 'Upcoming' 
+                                                                ? 'bg-blue-100 text-blue-800' 
+                                                                : 'bg-green-100 text-green-800'
+                                                        }`}>
+                                                            {camp.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        ) : (
+                                            <tr>
+                                                <td colSpan="5" className="px-4 py-8 text-center text-gray-500">
+                                                    No camps found. <Link to="/dashboard/organizer/add-camp" className="text-blue-500 hover:underline">Create your first camp</Link>
                                                 </td>
                                             </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td colSpan="5" className="px-4 py-8 text-center text-gray-500">
-                                                No camps found. <Link to="/dashboard/organizer/add-camp" className="text-blue-500 hover:underline">Create your first camp</Link>
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Mobile/Tablet Card View */}
+                            <div className="lg:hidden space-y-3 sm:space-y-4">
+                                {dashboardData?.recentCamps?.length > 0 ? (
+                                    dashboardData.recentCamps.map((camp) => (
+                                        <div key={camp.id} className="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4 hover:bg-gray-100 transition-colors">
+                                            {/* Header */}
+                                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3 mb-3">
+                                                <div className="flex-1">
+                                                    <h3 className="font-medium text-gray-900 text-sm sm:text-base">{camp.name}</h3>
+                                                    <p className="text-gray-500 text-xs sm:text-sm mt-1">{camp.date}</p>
+                                                </div>
+                                                <span className={`px-2 py-1 rounded-full text-xs sm:text-sm self-start ${
+                                                    camp.status === 'Upcoming' 
+                                                        ? 'bg-blue-100 text-blue-800' 
+                                                        : 'bg-green-100 text-green-800'
+                                                }`}>
+                                                    {camp.status}
+                                                </span>
+                                            </div>
+                                            
+                                            {/* Details Grid */}
+                                            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                                                <div className="flex items-center gap-2">
+                                                    <FaUsers className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                                                    <div>
+                                                        <p className="text-xs text-gray-500">Participants</p>
+                                                        <p className="text-sm font-medium text-gray-900">{camp.participants}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <FaDollarSign className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                                                    <div>
+                                                        <p className="text-xs text-gray-500">Fees</p>
+                                                        <p className="text-sm font-semibold text-green-600">${camp.fees}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="text-center py-6 sm:py-8 text-gray-500">
+                                        <p className="text-sm sm:text-base">No camps found.</p>
+                                        <Link to="/dashboard/organizer/add-camp" className="text-blue-500 hover:underline text-sm sm:text-base">
+                                            Create your first camp
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
+                        </>
                     )}
                 </div>
 
                 {/* Quick Actions */}
-                <div className=" p-6 rounded-lg shadow">
-                    <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="bg-white p-3 sm:p-4 lg:p-6 rounded-lg shadow mx-2 sm:mx-4 lg:mx-0">
+                    <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Quick Actions</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
                         <QuickActionCard 
                             icon={<FaUser />}
                             title="Profile"
@@ -470,21 +524,21 @@ amountPaid || 0), 0);
 
 // Utility Components
 const StatCard = ({ icon, title, value, subtitle, isLoading }) => (
-    <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow border-l-4 border-blue-500">
+    <div className="bg-white p-3 sm:p-4 lg:p-6 rounded-lg shadow hover:shadow-md transition-shadow border-l-4 border-blue-500">
         <div className="flex items-center justify-between">
-            <div className="flex-1">
-                <p className="text-gray-500 text-sm font-medium">{title}</p>
+            <div className="flex-1 min-w-0">
+                <p className="text-gray-500 text-xs sm:text-sm font-medium truncate">{title}</p>
                 {isLoading ? (
-                    <div className="mt-1 bg-gray-200 h-8 w-20 rounded animate-pulse"></div>
+                    <div className="mt-1 bg-gray-200 h-6 sm:h-8 w-16 sm:w-20 rounded animate-pulse"></div>
                 ) : (
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 mt-1 truncate">{value}</p>
                 )}
-                <p className="text-gray-400 text-xs mt-1">{subtitle}</p>
+                <p className="text-gray-400 text-xs mt-1 truncate">{subtitle}</p>
             </div>
-            <div className="text-3xl opacity-80">{icon}</div>
+            <div className="text-xl sm:text-2xl lg:text-3xl opacity-80 flex-shrink-0 ml-2">{icon}</div>
         </div>
         {!isLoading && (
-            <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
+            <div className="mt-2 sm:mt-3 flex items-center gap-2 text-xs text-gray-500">
                 <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
                 Real-time data
             </div>
@@ -495,13 +549,13 @@ const StatCard = ({ icon, title, value, subtitle, isLoading }) => (
 const QuickActionCard = ({ icon, title, description, link }) => (
     <Link 
         to={link}
-        className="block p-4  rounded-lg bg-green-200 transition-colors"
+        className="block p-3 sm:p-4 rounded-lg bg-green-200 hover:bg-green-300 transition-colors group"
     >
-        <div className="flex items-center gap-3 mb-2">
-            <div className="text-blue-500 text-xl">{icon}</div>
-            <h3 className="font-semibold text-black">{title}</h3>
+        <div className="flex items-center gap-2 sm:gap-3 mb-2">
+            <div className="text-blue-500 text-lg sm:text-xl group-hover:scale-110 transition-transform">{icon}</div>
+            <h3 className="font-semibold text-black text-sm sm:text-base truncate">{title}</h3>
         </div>
-        <p className="text-gray-600 text-sm">{description}</p>
+        <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">{description}</p>
     </Link>
 );
 

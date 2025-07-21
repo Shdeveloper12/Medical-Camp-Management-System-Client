@@ -164,36 +164,6 @@ const NotFound = ({
                     </div>
                 )}
 
-                {/* Help Section */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                    <h4 className="text-lg font-semibold text-blue-800 mb-2">
-                        Need Help?
-                    </h4>
-                    <p className="text-blue-700 text-sm mb-4">
-                        If you believe this is an error or need assistance, please contact our support team.
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                        <a 
-                            href="mailto:support@medicalcamp.com"
-                            className="text-blue-600 hover:text-blue-800 underline text-sm font-medium"
-                        >
-                            📧 Email Support
-                        </a>
-                        <a 
-                            href="tel:+1234567890"
-                            className="text-blue-600 hover:text-blue-800 underline text-sm font-medium"
-                        >
-                            📞 Call Support
-                        </a>
-                        <button
-                            onClick={() => window.location.href = 'https://help.medicalcamp.com'}
-                            className="text-blue-600 hover:text-blue-800 underline text-sm font-medium"
-                        >
-                            📚 Help Center
-                        </button>
-                    </div>
-                </div>
-
                 {/* Footer Info */}
                 <div className="mt-8 text-center">
                     <p className="text-xs text-gray-500">
