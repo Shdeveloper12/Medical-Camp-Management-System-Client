@@ -165,25 +165,25 @@ Registration ID: ${camp._id || 'N/A'}
         </Helmet>
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <h2 className="text-2xl font-bold text-gray-text-gray-500">My Registered Camps</h2>
-                <div className="text-sm text-gray-text-gray-500">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mx-2 sm:mx-4 lg:mx-8">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-500">My Registered Camps</h2>
+                <div className="text-sm text-gray-500">
                     Total: {filteredAndSortedCamps.length} camps
                 </div>
             </div>
 
             {/* Filters and Search */}
-            <div className="bg-white rounded-lg shadow-md p-4">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-white rounded-lg shadow-md mx-2 sm:mx-4 lg:mx-8 p-3 sm:p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     {/* Search */}
-                    <div>
+                    <div className="sm:col-span-2 lg:col-span-1">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
                         <input
                             type="text"
-                            placeholder="Search camps, location, specialist..."
+                            placeholder="Search camps, location..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         />
                     </div>
                     
@@ -193,7 +193,7 @@ Registration ID: ${camp._id || 'N/A'}
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="confirmed">Confirmed</option>
@@ -209,7 +209,7 @@ Registration ID: ${camp._id || 'N/A'}
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         >
                             <option value="registrationDate">Registration Date</option>
                             <option value="campDateTime">Camp Date</option>
@@ -224,7 +224,7 @@ Registration ID: ${camp._id || 'N/A'}
                         <select
                             value={sortOrder}
                             onChange={(e) => setSortOrder(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 text-gray-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                         >
                             <option value="desc">Newest First</option>
                             <option value="asc">Oldest First</option>
@@ -233,182 +233,306 @@ Registration ID: ${camp._id || 'N/A'}
                 </div>
             </div>
 
-            {/* Table */}
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+            {/* Table/Card Layout */}
+            <div className="bg-white rounded-lg shadow-md overflow-hidden mx-2 sm:mx-4 lg:mx-8">
                 {filteredAndSortedCamps.length === 0 ? (
-                    <div className="p-8 text-center">
-                        <FaInfoCircle className="text-4xl text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No Registered Camps</h3>
-                        <p className="text-gray-600">
+                    <div className="p-6 sm:p-8 text-center">
+                        <FaInfoCircle className="text-3xl sm:text-4xl text-gray-400 mx-auto mb-3 sm:mb-4" />
+                        <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No Registered Camps</h3>
+                        <p className="text-sm sm:text-base text-gray-600">
                             {searchTerm || statusFilter !== 'all' 
                                 ? 'No camps match your current filters.' 
                                 : 'You haven\'t registered for any camps yet.'}
                         </p>
                     </div>
                 ) : (
-                    <div className="">
-                        <table className="min-w-full horizontal divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Camp Details
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Schedule
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Specialist
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Fees
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Status
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {filteredAndSortedCamps.map((camp, index) => {
-                                    const actualStatus = getCampStatus(camp.campDateTime || camp.dateTime, camp.paymentStatus);
-                                    return (
-                                        <tr key={camp._id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                                            {/* Camp Details */}
-                                            <td className="px-6 py-4">
-                                                <div>
-                                                    <div className="text-sm font-medium text-gray-900">
-                                                        {camp.campName}
-                                                    </div>
-                                                    <div className="flex items-center text-sm text-gray-600 mt-1">
-                                                        <FaMapMarkerAlt className="mr-1" />
-                                                        {camp.location || ' Bangladesh'}
-                                                    </div>
-                                                    <div className="text-xs text-gray-500 mt-1">
-                                                        Registered: {formatDate(camp.registrationDate)}
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            {/* Schedule */}
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center text-sm text-gray-900">
-                                                    <FaCalendarAlt className="mr-2 text-blue-500" />
+                    <>
+                        {/* Desktop Table View - Hidden on mobile */}
+                        <div className="hidden lg:block overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Camp Details
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Schedule
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Specialist
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Fees
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Status
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {filteredAndSortedCamps.map((camp, index) => {
+                                        const actualStatus = getCampStatus(camp.campDateTime || camp.dateTime, camp.paymentStatus);
+                                        return (
+                                            <tr key={camp._id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                                {/* Camp Details */}
+                                                <td className="px-6 py-4">
                                                     <div>
-                                                        <div>{formatDate(camp.campDateTime || camp.dateTime)}</div>
-                                                        <div className="text-xs text-gray-600 flex items-center mt-1">
-                                                            <FaClock className="mr-1" />
-                                                            {formatDate(camp.campDateTime || camp.dateTime, 'h:mm a')}
+                                                        <div className="text-sm font-medium text-gray-900">
+                                                            {camp.campName}
+                                                        </div>
+                                                        <div className="flex items-center text-sm text-gray-600 mt-1">
+                                                            <FaMapMarkerAlt className="mr-1" />
+                                                            {camp.location || ' Bangladesh'}
+                                                        </div>
+                                                        <div className="text-xs text-gray-500 mt-1">
+                                                            Registered: {formatDate(camp.registrationDate)}
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </td>
+                                                </td>
 
-                                            {/* Specialist */}
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center text-sm">
-                                                    <FaUserMd className="mr-2 text-green-500" />
-                                                    <div>
-                                                        <div className="font-medium text-gray-900">
-                                                            {camp.healthcareProfessional || camp.specialistName || 'General Practitioner'}
-                                                        </div>
-                                                        <div className="text-xs text-gray-600">
-                                                            {camp.specialty || camp.specialistType || 'General Medicine'}
+                                                {/* Schedule */}
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center text-sm text-gray-900">
+                                                        <FaCalendarAlt className="mr-2 text-blue-500" />
+                                                        <div>
+                                                            <div>{formatDate(camp.campDateTime || camp.dateTime)}</div>
+                                                            <div className="text-xs text-gray-600 flex items-center mt-1">
+                                                                <FaClock className="mr-1" />
+                                                                {formatDate(camp.campDateTime || camp.dateTime, 'h:mm a')}
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </td>
+                                                </td>
 
-                                            {/* Fees */}
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center text-sm">
-                                                    <FaDollarSign className="mr-1 text-green-600" />
-                                                    <span className="font-medium text-gray-900">
-                                                        {camp.amountPaid ? `$${camp.amountPaid}` : 'Free'}
+                                                {/* Specialist */}
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center text-sm">
+                                                        <FaUserMd className="mr-2 text-green-500" />
+                                                        <div>
+                                                            <div className="font-medium text-gray-900">
+                                                                {camp.healthcareProfessional || camp.specialistName || 'General Practitioner'}
+                                                            </div>
+                                                            <div className="text-xs text-gray-600">
+                                                                {camp.specialty || camp.specialistType || 'General Medicine'}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                {/* Fees */}
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center text-sm">
+                                                        <FaDollarSign className="mr-1 text-green-600" />
+                                                        <span className="font-medium text-gray-900">
+                                                            {camp.amountPaid ? `$${camp.amountPaid}` : 'Free'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-xs text-gray-600 mt-1">
+                                                        Payment: {camp.paymentStatus || 'Pending'}
+                                                    </div>
+                                                </td>
+
+                                                {/* Status */}
+                                                <td className="px-6 py-4">
+                                                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getStatusColor(actualStatus)}`}>
+                                                        {actualStatus.charAt(0).toUpperCase() + actualStatus.slice(1)}
                                                     </span>
-                                                </div>
-                                                <div className="text-xs text-gray-600 mt-1">
-                                                    Payment: {camp.paymentStatus || 'Pending'}
-                                                </div>
-                                            </td>
+                                                    <div className="text-xs text-gray-600 mt-1">
+                                                        {camp.paymentStatus && (
+                                                            <span className={`px-1 py-0.5 rounded text-xs ${
+                                                                camp.paymentStatus === 'succeeded' || camp.paymentStatus === 'paid' 
+                                                                    ? 'bg-green-100 text-green-700' 
+                                                                    : 'bg-yellow-100 text-yellow-700'
+                                                            }`}>
+                                                                Payment: {camp.paymentStatus}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
 
-                                            {/* Status */}
-                                            <td className="px-6 py-4">
+                                                {/* Actions */}
+                                                <td className="px-6 py-4">
+                                                    <div className="flex space-x-2">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            onClick={() => handleDownloadDetails(camp)}
+                                                            title="Download Details"
+                                                        >
+                                                            <FaDownload className="text-blue-600" />
+                                                        </Button>
+                                                        
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            onClick={() => {
+                                                                toast.info(`Viewing details for ${camp.campName}`);
+                                                            }}
+                                                            title="View Details"
+                                                        >
+                                                            <FaEye className="text-green-600" />
+                                                        </Button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile/Tablet Card View - Visible on mobile and tablet */}
+                        <div className="lg:hidden divide-y divide-gray-200">
+                            {filteredAndSortedCamps.map((camp) => {
+                                const actualStatus = getCampStatus(camp.campDateTime || camp.dateTime, camp.paymentStatus);
+                                return (
+                                    <div key={camp._id} className="p-4 sm:p-6 bg-white hover:bg-gray-50 transition-colors">
+                                        {/* Header with Camp Name and Status */}
+                                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-3">
+                                            <div className="flex-1 mb-2 sm:mb-0">
+                                                <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1">
+                                                    {camp.campName}
+                                                </h3>
+                                                <div className="flex items-center text-sm text-gray-600">
+                                                    <FaMapMarkerAlt className="mr-1" />
+                                                    {camp.location || 'Bangladesh'}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between sm:justify-end gap-3">
                                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getStatusColor(actualStatus)}`}>
                                                     {actualStatus.charAt(0).toUpperCase() + actualStatus.slice(1)}
                                                 </span>
-                                                <div className="text-xs text-gray-600 mt-1">
+                                                <div className="flex items-center text-lg font-bold text-gray-900">
+                                                    <FaDollarSign className="mr-1 text-green-600" />
+                                                    {camp.amountPaid ? `${camp.amountPaid}` : 'Free'}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Registration Date */}
+                                        <div className="mb-3">
+                                            <div className="text-sm text-gray-600">Registration Date</div>
+                                            <div className="text-sm text-gray-900">
+                                                {formatDate(camp.registrationDate)}
+                                            </div>
+                                        </div>
+
+                                        {/* Camp Schedule */}
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                            <div>
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Camp Date</div>
+                                                <div className="flex items-center text-sm text-gray-900">
+                                                    <FaCalendarAlt className="mr-1 text-blue-500" />
+                                                    {formatDate(camp.campDateTime || camp.dateTime)}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Time</div>
+                                                <div className="flex items-center text-sm text-gray-900">
+                                                    <FaClock className="mr-1 text-blue-500" />
+                                                    {formatDate(camp.campDateTime || camp.dateTime, 'h:mm a')}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Specialist Information */}
+                                        <div className="mb-4">
+                                            <div className="text-xs text-gray-500 uppercase tracking-wide">Healthcare Professional</div>
+                                            <div className="flex items-center text-sm text-gray-900 mt-1">
+                                                <FaUserMd className="mr-2 text-green-500" />
+                                                <div>
+                                                    <div className="font-medium">
+                                                        {camp.healthcareProfessional || camp.specialistName || 'General Practitioner'}
+                                                    </div>
+                                                    <div className="text-xs text-gray-600">
+                                                        {camp.specialty || camp.specialistType || 'General Medicine'}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Payment Information */}
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                            <div>
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Amount Paid</div>
+                                                <div className="text-sm text-gray-900">
+                                                    ${camp.amountPaid || 0}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-gray-500 uppercase tracking-wide">Payment Status</div>
+                                                <div className="text-sm">
                                                     {camp.paymentStatus && (
-                                                        <span className={`px-1 py-0.5 rounded text-xs ${
+                                                        <span className={`px-2 py-1 rounded text-xs font-medium ${
                                                             camp.paymentStatus === 'succeeded' || camp.paymentStatus === 'paid' 
                                                                 ? 'bg-green-100 text-green-700' 
                                                                 : 'bg-yellow-100 text-yellow-700'
                                                         }`}>
-                                                            Payment: {camp.paymentStatus}
+                                                            {camp.paymentStatus}
                                                         </span>
                                                     )}
                                                 </div>
-                                            </td>
+                                            </div>
+                                        </div>
 
-                                            {/* Actions */}
-                                            <td className="px-6 py-4">
-                                                <div className="flex space-x-2">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        onClick={() => handleDownloadDetails(camp)}
-                                                        title="Download Details"
-                                                    >
-                                                        <FaDownload className="text-blue-600" />
-                                                    </Button>
-                                                    
-                                                    <Button
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        onClick={() => {
-                                                            toast.info(`Viewing details for ${camp.campName}`);
-                                                        }}
-                                                        title="View Details"
-                                                    >
-                                                        <FaEye className="text-green-600" />
-                                                    </Button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
+                                        {/* Actions */}
+                                        <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-gray-100">
+                                            <Button
+                                                size="sm"
+                                                className="flex-1 justify-center"
+                                                onClick={() => handleDownloadDetails(camp)}
+                                            >
+                                                <FaDownload className="mr-2" />
+                                                Download Details
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="flex-1 justify-center"
+                                                onClick={() => {
+                                                    toast.info(`Viewing details for ${camp.campName}`);
+                                                }}
+                                            >
+                                                <FaEye className="mr-2" />
+                                                View Details
+                                            </Button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </>
                 )}
             </div>
 
             {/* Summary Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-blue-600">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mx-2 sm:mx-4 lg:mx-8">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-blue-600">
                         {registeredCamps.filter(c => getCampStatus(c.campDateTime || c.dateTime, c.paymentStatus) === 'confirmed').length}
                     </div>
-                    <div className="text-sm text-gray-600">Confirmed</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Confirmed</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-green-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-green-600">
                         {registeredCamps.filter(c => getCampStatus(c.campDateTime || c.dateTime, c.paymentStatus) === 'completed').length}
                     </div>
-                    <div className="text-sm text-gray-600">Completed</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Completed</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-yellow-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-yellow-600">
                         {registeredCamps.filter(c => getCampStatus(c.campDateTime || c.dateTime, c.paymentStatus) === 'pending').length}
                     </div>
-                    <div className="text-sm text-gray-600">Pending</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Pending</div>
                 </div>
-                <div className="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div className="text-2xl font-bold text-purple-600">
+                <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-purple-600">
                         ${registeredCamps.reduce((sum, camp) => sum + (camp.amountPaid || 0), 0).toFixed(2)}
                     </div>
-                    <div className="text-sm text-gray-600">Total Invested</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Total Invested</div>
                 </div>
             </div>
         </div>
