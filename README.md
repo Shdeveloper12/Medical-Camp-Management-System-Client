@@ -8,7 +8,7 @@ Live Site URL: https://medicalcampmanagement.netlify.app
 
 ## Features of the Medical Camp Management System (MCMS):
 
- Comprehensive Homepage: Features a dynamic banner with success stories, a section for popular medical camps (up to 6), and clear navigation with user profile dropdown for logged-in users.
+* Comprehensive Homepage: Features a dynamic banner with success stories, a section for popular medical camps (up to 6), and clear navigation with user profile dropdown for logged-in users.
 
 * Detailed Camp Information: Each popular camp is linked to a detailed page, which includes the following information: Camp Name, Image, Camp Fees, Date and Time, Location, Healthcare Professional,    Participant Count, Description, and a "Join Camp" button.
 
@@ -39,3 +39,21 @@ Live Site URL: https://medicalcampmanagement.netlify.app
 * Private Route Persistence: Prevents redirection to the login page after reloading a private route, enhancing user experience.
 
 * Environment Variable Security: Hides sensitive Firebase config keys and MongoDB credentials using environment variables.
+
+
+## Technology Uses
+
+* React.js
+* HTML
+* React Router
+* Tailwind CSS
+* React Hook From
+* Axios
+* Firebase Authentication
+* JWT Tokens
+* Protected Routes
+* Strip
+* React Hot Toast
+* SweetAlert2
+* Date-fns
+* React Helmet
